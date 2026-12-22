@@ -11,7 +11,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 ### Implementado
 
 - Página inicial com acesso separado aos estudos de escala maior, pentatônica e harmonia.
-- Estudo da escala maior com cinco formas na mesma região do braço.
+- Estudo da **escala maior**, organizado no modelo de cinco formas na mesma região do braço.
 - Pentatônicas maior e menor nas cinco formas.
 - Exercício “vai três, volta um”, com seleção de forma, grau inicial, andamento e áudio.
 - Aplicação pentatônica em II–V–I nos 12 tons: dórico sobre ii, dominante alterado sobre V e lídio sobre I.
@@ -51,7 +51,6 @@ Os testes e verificações no navegador não substituem a validação final em c
 
 - [ ] Separar afinação, número de cordas e regiões do braço em configurações de instrumento. **Feito:** afinação, rótulos e casas em `instrumentos.js` (só guitarra). **Falta:** formas de escala, moldes de acorde e desenho do braço ainda assumem 6 cordas.
 - [ ] Depois, adaptar os estudos para violão, baixo e outros instrumentos, sem duplicar a lógica musical.
-- [ ] Considerar suporte para canhotos.
 
 ### 4. Validar e publicar com segurança
 
@@ -63,6 +62,7 @@ Os testes e verificações no navegador não substituem a validação final em c
 
 ## Ideias para depois
 
+- Engavetado: suporte para canhotos (sem necessidade por ora).
 - Entrada de cifras e criação de bases personalizadas.
 - Treinos compartilháveis por link, com etapas e andamento progressivo.
 - Melhorias de timbres, condução de vozes e variações de ritmo.
