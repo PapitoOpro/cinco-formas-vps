@@ -242,27 +242,7 @@ $("men").innerHTML = [
         .join("")}</div>`,
   )
   .join("");
-const start = (d) => {
-  let o = null;
-  try {
-    o = JSON.parse(localStorage.getItem("cf2"));
-  } catch {}
-  load((d && d.S) || o);
-  S.mode = B[S.base].f === (S.mode === "M" ? "M" : "n") ? S.mode : B[S.base].f;
-  draw();
-  small();
-};
-const hh = window.claude && window.claude.hot;
-if (hh && hh.snapshot) hh.snapshot(() => ({ S }));
-hh && hh.ready ? hh.ready(start) : start(hh && hh.data);
-let lw = innerWidth;
-addEventListener("resize", () => {
-  if (innerWidth !== lw) {
-    lw = innerWidth;
-    pintar();
-    small();
-  }
-});
+// botões ligados antes da inicialização: um estado salvo estranho não os desliga
 $("acordes").onclick = () => {
   S.acordes = !S.acordes;
   draw();
@@ -291,4 +271,25 @@ document.addEventListener("click", (e) => {
   exTimer = setTimeout(() => b.classList.remove("tocando"), dur * 1000);
 });
 ligar(draw);
+const start = (d) => {
+  let o = null;
+  try {
+    o = JSON.parse(localStorage.getItem("cf2"));
+  } catch {}
+  load((d && d.S) || o);
+  S.mode = B[S.base].f === (S.mode === "M" ? "M" : "n") ? S.mode : B[S.base].f;
+  draw();
+  small();
+};
+const hh = window.claude && window.claude.hot;
+if (hh && hh.snapshot) hh.snapshot(() => ({ S }));
+hh && hh.ready ? hh.ready(start) : start(hh && hh.data);
+let lw = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth !== lw) {
+    lw = innerWidth;
+    pintar();
+    small();
+  }
+});
 revelar();

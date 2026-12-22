@@ -16,6 +16,9 @@ echo "Conferidos: $(echo $ARQUIVOS | wc -w) arquivos."
 
 npm test --silent
 
+# Cópia publicada com endereços versionados (o Cloudflare guarda JS/CSS por 4 h).
+node tools/versionar.mjs
+
 ssh $SSH_OPTS "$VPS" "set -e
   if [ ! -d '$DEST' ] && ss -ltn | grep -q ':$PORTA '; then
     echo 'ERRO: porta $PORTA já está em uso por outro serviço' >&2; exit 1
@@ -23,7 +26,7 @@ ssh $SSH_OPTS "$VPS" "set -e
   sudo mkdir -p '$DEST' && sudo chown \"\$USER\" '$DEST'"
 
 tar --exclude=node_modules --exclude=.git --exclude=tests --exclude='*.md' \
-  -czf - public nginx.conf docker-compose.yml \
+  -czf - -C .build public -C .. nginx.conf docker-compose.yml \
   | ssh $SSH_OPTS "$VPS" "tar -xzf - -C '$DEST'"
 
 ssh $SSH_OPTS "$VPS" "set -e
