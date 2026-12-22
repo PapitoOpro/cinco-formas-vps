@@ -31,6 +31,11 @@ import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
 import { formasNaRegiao, diagrama, regiao } from "./acordes.js";
 import { exemplo } from "./exemplos.js";
+import {
+  INSTRUMENTOS,
+  escolherInstrumento,
+  instrumento,
+} from "./instrumentos.js";
 import { ac, vol, audio, tone, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
@@ -716,6 +721,34 @@ $("harmonia-exemplo").onclick = () => {
   const acordes = campoHarmonico(harmoniaKey, harmoniaFormato);
   ouvirAcordes([acordes[0], acordes[3], acordes[4], acordes[0]]);
 };
+// Instrumento: textos e rótulos seguem a escolha; trocar grava e recarrega (os módulos leem o instrumento na carga).
+(() => {
+  const inst = instrumento();
+  const select = $("instrumento-select");
+  select.innerHTML = Object.values(INSTRUMENTOS)
+    .map((i) => `<option value="${i.id}">${i.nome}</option>`)
+    .join("");
+  select.value = inst.id;
+  select.setAttribute("aria-label", "Instrumento");
+  select.onchange = () => {
+    escolherInstrumento(select.value);
+    location.reload();
+  };
+  document.querySelectorAll("[data-inst]").forEach((el) => {
+    el.textContent = inst[el.dataset.inst];
+  });
+  $("braco").setAttribute(
+    "aria-label",
+    `Braço ${inst.deInstrumento} com as notas da escala escolhida`,
+  );
+  // o desenho do herói apaga o <title> do SVG; o nome acessível vai direto no elemento
+  const hero = $("hero-braco");
+  hero.removeAttribute("aria-labelledby");
+  hero.setAttribute(
+    "aria-label",
+    `Notas da escala no braço ${inst.deInstrumento}, na região escolhida`,
+  );
+})();
 let currentView =
   location.hash === "#estudo-maior"
     ? "study"

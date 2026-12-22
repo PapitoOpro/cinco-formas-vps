@@ -102,3 +102,44 @@ test("notas aparecem na corda certa no baixo de 4 cordas", async () => {
   });
   assert.match(svg.innerHTML, /data-k="3-2"/);
 });
+
+import { escolherInstrumento, instrumentoEscolhido } from "../public/js/instrumentos.js";
+
+const armazenamentoFalso = () => {
+  const dados = new Map();
+  return {
+    getItem: (k) => (dados.has(k) ? dados.get(k) : null),
+    setItem: (k, v) => dados.set(k, String(v)),
+  };
+};
+
+test("violão: mesma afinação, formas e moldes da guitarra; nome e textos próprios", () => {
+  const g = instrumento("guitarra");
+  const v = instrumento("violao");
+  assert.deepEqual(v.afinacao, g.afinacao);
+  assert.deepEqual(v.formas, g.formas);
+  assert.deepEqual(v.moldesAcorde, g.moldesAcorde);
+  assert.equal(v.nome, "Violão");
+  assert.equal(v.locucao, "no violão");
+  assert.equal(v.deInstrumento, "do violão");
+  assert.notEqual(v.id, g.id);
+  assert.equal(g.locucao, "na guitarra");
+});
+
+test("escolha de instrumento: padrão sem armazenamento, grava e ignora valor inválido", () => {
+  assert.equal(instrumentoEscolhido(undefined), "guitarra");
+  const arm = armazenamentoFalso();
+  assert.equal(instrumentoEscolhido(arm), "guitarra");
+  assert.equal(escolherInstrumento("violao", arm), "violao");
+  assert.equal(instrumentoEscolhido(arm), "violao");
+  assert.equal(instrumento(instrumentoEscolhido(arm)).nome, "Violão");
+  assert.throws(() => escolherInstrumento("banjo", arm), RangeError);
+  assert.equal(instrumentoEscolhido(arm), "violao");
+  for (const ruim of ["__proto__", "banjo", "toString"]) {
+    arm.setItem("instrumento", ruim);
+    assert.equal(instrumentoEscolhido(arm), "guitarra", ruim);
+  }
+  const quebrado = { getItem: () => { throw new Error("bloqueado"); }, setItem: () => { throw new Error("bloqueado"); } };
+  assert.equal(instrumentoEscolhido(quebrado), "guitarra");
+  assert.equal(escolherInstrumento("violao", quebrado), "violao");
+});

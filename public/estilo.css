@@ -730,6 +730,17 @@ button[aria-pressed="true"] {
   font-weight: 800;
   letter-spacing: -0.04em;
 }
+.site-instrumento {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.site-instrumento select {
+  min-height: 44px;
+  min-width: 110px;
+}
 .site-nav-links {
   display: flex;
   align-items: center;
@@ -1291,7 +1302,14 @@ button[aria-pressed="true"] {
     padding: 10px 16px;
   }
   .site-brand {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .site-instrumento span {
+    display: none;
+  }
+  .site-instrumento select {
+    min-width: 0;
   }
   .site-nav-links {
     gap: 18px;

@@ -25,7 +25,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 
 ### Verificação técnica atual
 
-- `npm.cmd test`: 32 testes passam.
+- `npm.cmd test`: 34 testes passam.
 - `node tools/versionar.mjs`: gera `.build/public` com os endereços versionados.
 - `npm.cmd run dev`: inicia o servidor local em `http://localhost:8080`.
 
@@ -50,7 +50,8 @@ Os testes e verificações no navegador não substituem a validação final em c
 ### 3. Preparar o projeto para outros instrumentos
 
 - [x] Separar afinação, número de cordas e regiões do braço em configurações de instrumento: `instrumentos.js` guarda afinação, rótulos, casas, as cinco formas e os moldes de acorde; o desenho do braço, os diagramas e as formas de acorde se ajustam ao número de cordas (testado com um baixo de 4 cordas).
-- [ ] Depois, adaptar os estudos para violão, baixo e outros instrumentos, sem duplicar a lógica musical. Falta definir, para cada instrumento, as formas de escala e os moldes de acorde, e criar a escolha de instrumento na interface.
+- [x] Violão cadastrado e escolha de instrumento no menu (a escolha fica guardada e recarrega a página; hoje o violão usa as mesmas formas e moldes da guitarra).
+- [ ] Baixo e outros instrumentos: definir as formas de escala e os moldes de acorde de cada um.
 
 ### 4. Validar e publicar com segurança
 

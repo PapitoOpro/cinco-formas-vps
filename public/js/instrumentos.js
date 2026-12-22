@@ -5,6 +5,8 @@ export const INSTRUMENTOS = {
   guitarra: {
     id: "guitarra",
     nome: "Guitarra",
+    locucao: "na guitarra",
+    deInstrumento: "da guitarra",
     afinacao: [40, 45, 50, 55, 59, 64],
     rotulos: ["E", "A", "D", "G", "B", "e"],
     casas: 24,
@@ -86,7 +88,39 @@ export const INSTRUMENTOS = {
 },
   },
 };
+// Violão: mesma afinação, formas e moldes da guitarra; muda o nome e a extensão do braço.
+INSTRUMENTOS.violao = {
+  ...INSTRUMENTOS.guitarra,
+  id: "violao",
+  nome: "Violão",
+  locucao: "no violão",
+  deInstrumento: "do violão",
+  casas: 20,
+};
 export const INSTRUMENTO_PADRAO = "guitarra";
+const CHAVE_ESCOLHA = "instrumento";
+// Só o navegador tem localStorage; no Node o acesso emite aviso, então nem tentamos.
+const armazenamentoDoNavegador = () =>
+  typeof document === "undefined" ? undefined : globalThis.localStorage;
+
+// Instrumento escolhido pela pessoa (guardado no navegador); cai no padrão se não houver ou for inválido.
+export function instrumentoEscolhido(armazenamento = armazenamentoDoNavegador()) {
+  try {
+    const id = armazenamento?.getItem(CHAVE_ESCOLHA);
+    return id && Object.hasOwn(INSTRUMENTOS, id) ? id : INSTRUMENTO_PADRAO;
+  } catch {
+    return INSTRUMENTO_PADRAO;
+  }
+}
+
+export function escolherInstrumento(id, armazenamento = armazenamentoDoNavegador()) {
+  if (!Object.hasOwn(INSTRUMENTOS, id))
+    throw new RangeError(`Instrumento desconhecido: ${id}`);
+  try {
+    armazenamento?.setItem(CHAVE_ESCOLHA, id);
+  } catch {}
+  return id;
+}
 
 export function validarInstrumento(inst) {
   const { afinacao, rotulos, casas } = inst ?? {};
@@ -113,8 +147,8 @@ export function validarInstrumento(inst) {
   return inst;
 }
 
-export function instrumento(id = INSTRUMENTO_PADRAO) {
-  const inst = INSTRUMENTOS[id];
+export function instrumento(id = instrumentoEscolhido()) {
+  const inst = Object.hasOwn(INSTRUMENTOS, id) ? INSTRUMENTOS[id] : null;
   if (!inst) throw new RangeError(`Instrumento desconhecido: ${id}`);
   return validarInstrumento(inst);
 }
