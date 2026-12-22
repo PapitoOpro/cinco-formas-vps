@@ -1,5 +1,7 @@
+import { instrumento } from "./instrumentos.js";
 import { md, spell, DEG } from "./escala.js";
 import { transicao } from "./movimento.js";
+const ROTULOS = instrumento().rotulos;
 
 // Paleta clássica (formas pequenas, fundo claro) e paleta de palco (topo do app).
 const CLASSICA = {
@@ -81,8 +83,8 @@ function board(
       o += `<circle cx="${x(f)}" cy="${y(1.5)}" r="5" fill="${pal.marca}"/><circle cx="${x(f)}" cy="${y(3.5)}" r="5" fill="${pal.marca}"/>`;
     o += `<text x="${x(f)}" y="${H - 7}" text-anchor="middle" fill="${pal.rotulo}" font-size="13">${f}</text>`;
   }
-  for (let s = 0; s < 6; s++)
-    o += `<line x1="${x0}" x2="${w}" y1="${y(s)}" y2="${y(s)}" stroke="${pal.corda}" stroke-width="${2.8 - s * 0.35}"/><text x="13" y="${y(s) + 5}" text-anchor="middle" fill="${pal.rotulo}" font-size="13">${"EADGBe"[s]}</text>`;
+  for (let s = 0; s < ROTULOS.length; s++)
+    o += `<line x1="${x0}" x2="${w}" y1="${y(s)}" y2="${y(s)}" stroke="${pal.corda}" stroke-width="${2.8 - s * 0.35}"/><text x="13" y="${y(s) + 5}" text-anchor="middle" fill="${pal.rotulo}" font-size="13">${ROTULOS[s]}</text>`;
   const notas = new Map();
   for (const q of ns) {
     const T = q.g === 0,

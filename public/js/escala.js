@@ -1,5 +1,6 @@
 // Teoria: formas, notas, graus e nomes. Sem DOM, testável no Node.
-const OPEN = [40, 45, 50, 55, 59, 64],
+import { instrumento } from "./instrumentos.js";
+const OPEN = instrumento().afinacao,
   md = (a, b = 12) => ((a % b) + b) % b;
 const F = [
   {
@@ -116,7 +117,7 @@ const notes = (i, p, key, mode) => {
         g++;
       }
       if (of > 4) {
-        if (s === 5) return;
+        if (s === OPEN.length - 1) return;
         of -= OPEN[s + 1] - OPEN[s];
         st = s + 1;
       }
