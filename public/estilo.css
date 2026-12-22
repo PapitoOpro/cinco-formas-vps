@@ -1274,6 +1274,17 @@ button[aria-pressed="true"] {
   color: var(--soft);
   font-size: 13px;
 }
+.site-footer-in {
+  flex-wrap: wrap;
+}
+.site-footer .creditos {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+.site-footer .creditos a {
+  color: inherit;
+  text-decoration: underline;
+}
 @media (max-width: 760px) {
   .home-grid,
   .directory-in {

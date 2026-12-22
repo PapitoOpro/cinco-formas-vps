@@ -1,3 +1,5 @@
+import { karplus, palhetada } from "./corda.js";
+import { carregar, golpe, notaBaixo } from "./amostras.js";
 export let ac,
   bus = {};
 let noise,
@@ -24,6 +26,7 @@ function audio(S) {
     noise = n;
   }
   ac.resume();
+  carregar(ac); // sem esperar: até ficar pronto, toca o som sintetizado
   if (bus.out) bus.out.disconnect();
   const cp = ac.createDynamicsCompressor(),
     out = ac.createGain();
@@ -73,7 +76,7 @@ const kick = (t, v = 0.9, f = 130, d = 0.22) =>
     d,
     env(t, 0.002, v, d, bus.d),
   ).frequency.exponentialRampToValueAtTime(48, t + 0.09);
-const HIT = {
+const SINTE = {
   k: (t) => kick(t),
   u: (t) => kick(t, 1, 82, 0.45),
   s: (t) => {
@@ -95,6 +98,26 @@ const HIT = {
   },
   x: (t, a) => nz(t, 0.05, a ? 0.14 : 0.06, "bandpass", 6500, 1),
 };
+// letra do ritmo -> amostra (a = tempo forte); r, x e outras ficam sintetizadas
+const peca = (nome, v) => (t, a, f = 1) =>
+  golpe(ac, bus.d, nome, t, (typeof v === "function" ? v(a) : v) * f);
+const AMOSTRA = {
+  k: peca("bumbo", 0.85),
+  u: peca("tom_grave", 0.8),
+  s: peca("caixa", 0.8),
+  g: peca("caixa", 0.2),
+  h: peca("chimbal", (a) => (a ? 0.7 : 0.4)),
+  y: peca("prato", (a) => (a ? 0.75 : 0.5)),
+  f: peca("bumbo", 0.3),
+};
+const HIT = Object.fromEntries(
+  Object.entries(SINTE).map(([k, sint]) => [
+    k,
+    (t, a, f) => {
+      if (!AMOSTRA[k]?.(t, a, f)) sint(t, a);
+    },
+  ]),
+);
 const keys = (m, t, d, v) => {
   d = Math.max(0.12, d);
   const g = env(t, 0.006, v, d + 0.12, bus.c),
@@ -108,7 +131,9 @@ const keys = (m, t, d, v) => {
   mg.connect(o.frequency);
   osc("sine", hz(m), t, d + 0.2, mg);
 };
-const bass = (m, t, d) => {
+const bass = (m, t, d, f = 1) => {
+  // as amostras vão de Mi1 a Ré#2: toca uma oitava abaixo do sintetizado
+  if (notaBaixo(ac, bus.b, m - 12, t, d, 0.8 * f)) return;
   const lp = ac.createBiquadFilter();
   lp.type = "lowpass";
   lp.frequency.value = 620;
@@ -118,8 +143,33 @@ const bass = (m, t, d) => {
 };
 const click = (t, f) =>
   osc("square", f, t, 0.03, env(t, 0.001, 0.35, 0.03, bus.k));
-const tone = (m, t, d) =>
-  osc("triangle", hz(m), t, d, env(t, 0.008, 0.35, d, bus.out));
+const cordas = new Map();
+const buffer = (m) => {
+  let b = cordas.get(m);
+  if (!b) {
+    b = ac.createBuffer(1, Math.floor(ac.sampleRate * 3), ac.sampleRate);
+    b.copyToChannel(karplus(hz(m), ac.sampleRate, 3), 0);
+    cordas.set(m, b);
+  }
+  return b;
+};
+// nota de corda dedilhada; d = quando o dedo/mão abafa a corda
+const tone = (m, t, d, v = 0.5, dest = bus.out) => {
+  const s = ac.createBufferSource(),
+    g = ac.createGain();
+  s.buffer = buffer(m);
+  g.gain.setValueAtTime(v, t);
+  g.gain.setValueAtTime(v, t + Math.max(0.05, d));
+  g.gain.setTargetAtTime(0, t + Math.max(0.05, d), 0.05);
+  s.connect(g).connect(dest);
+  s.start(t);
+  s.stop(t + Math.max(0.05, d) + 0.4);
+};
+// acorde palhetado; notas em midi do grave ao agudo
+const strum = (notas, t, d, v = 0.5, baixo = true, dest = bus.out) =>
+  palhetada(notas, { baixo, v }).forEach((n) =>
+    tone(n.m, t + n.dt, d, n.v, dest),
+  );
 const later = (t, f) => {
   const id = setTimeout(
     () => {
@@ -146,6 +196,7 @@ export {
   bass,
   click,
   tone,
+  strum,
   later,
   silenciar,
 };

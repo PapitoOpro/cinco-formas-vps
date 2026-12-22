@@ -1,0 +1,15 @@
+Samples de bateria e baixo usados nos ritmos de acompanhamento.
+Os arquivos foram misturados em mono, cortados, normalizados e convertidos para OGG.
+
+BATERIA - MuldjordKit
+  Autor: Lars Muldjord (www.muldjord.com / www.drumgizmo.org)
+  Mapeamento SFZ: kinwie. Fonte: https://github.com/sfzinstruments/DrumGizmo.MuldjordKit
+  Licença: Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+  Alterações: mistura de microfones em mono, seleção de 3 camadas de intensidade,
+              corte, fade-out e conversão de FLAC para OGG Vorbis.
+
+BAIXO - Finger Bass YR (Yamaha RBX)
+  Autor: Andrea Biasior (Reusenoise), integração FreePats. Fonte: https://github.com/freepats/electric-bass-YR
+  Licença: CC0 1.0 (domínio público) https://creativecommons.org/publicdomain/zero/1.0/
+  Alterações: mono, corte em 2,5 s, normalização e conversão para OGG Vorbis.

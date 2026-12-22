@@ -1,0 +1,142 @@
+{
+ "bateria": {
+  "bumbo": [
+   [
+    "bumbo_1a.ogg"
+   ],
+   [
+    "bumbo_2a.ogg",
+    "bumbo_2b.ogg"
+   ],
+   [
+    "bumbo_3a.ogg",
+    "bumbo_3b.ogg"
+   ]
+  ],
+  "caixa": [
+   [
+    "caixa_1a.ogg",
+    "caixa_1b.ogg"
+   ],
+   [
+    "caixa_2a.ogg",
+    "caixa_2b.ogg"
+   ],
+   [
+    "caixa_3a.ogg",
+    "caixa_3b.ogg"
+   ]
+  ],
+  "chimbal": [
+   [
+    "chimbal_1a.ogg",
+    "chimbal_1b.ogg"
+   ],
+   [
+    "chimbal_2a.ogg",
+    "chimbal_2b.ogg"
+   ],
+   [
+    "chimbal_3a.ogg",
+    "chimbal_3b.ogg"
+   ]
+  ],
+  "chimbal_aberto": [
+   [
+    "chimbal_aberto_1a.ogg",
+    "chimbal_aberto_1b.ogg"
+   ],
+   [
+    "chimbal_aberto_2a.ogg",
+    "chimbal_aberto_2b.ogg"
+   ],
+   [
+    "chimbal_aberto_3a.ogg",
+    "chimbal_aberto_3b.ogg"
+   ]
+  ],
+  "prato": [
+   [
+    "prato_1a.ogg"
+   ],
+   [
+    "prato_2a.ogg",
+    "prato_2b.ogg"
+   ],
+   [
+    "prato_3a.ogg",
+    "prato_3b.ogg"
+   ]
+  ],
+  "prato_sino": [
+   [
+    "prato_sino_1a.ogg",
+    "prato_sino_1b.ogg"
+   ],
+   [
+    "prato_sino_2a.ogg",
+    "prato_sino_2b.ogg"
+   ],
+   [
+    "prato_sino_3a.ogg",
+    "prato_sino_3b.ogg"
+   ]
+  ],
+  "ataque": [
+   [
+    "ataque_1a.ogg",
+    "ataque_1b.ogg"
+   ],
+   [
+    "ataque_2a.ogg",
+    "ataque_2b.ogg"
+   ],
+   [
+    "ataque_3a.ogg",
+    "ataque_3b.ogg"
+   ]
+  ],
+  "tom_agudo": [
+   [
+    "tom_agudo_1a.ogg",
+    "tom_agudo_1b.ogg"
+   ],
+   [
+    "tom_agudo_2a.ogg",
+    "tom_agudo_2b.ogg"
+   ],
+   [
+    "tom_agudo_3a.ogg",
+    "tom_agudo_3b.ogg"
+   ]
+  ],
+  "tom_grave": [
+   [
+    "tom_grave_1a.ogg",
+    "tom_grave_1b.ogg"
+   ],
+   [
+    "tom_grave_2a.ogg",
+    "tom_grave_2b.ogg"
+   ],
+   [
+    "tom_grave_3a.ogg",
+    "tom_grave_3b.ogg"
+   ]
+  ]
+ },
+ "baixo": {
+  "28": "baixo_28.ogg",
+  "29": "baixo_29.ogg",
+  "30": "baixo_30.ogg",
+  "31": "baixo_31.ogg",
+  "32": "baixo_32.ogg",
+  "33": "baixo_33.ogg",
+  "34": "baixo_34.ogg",
+  "35": "baixo_35.ogg",
+  "36": "baixo_36.ogg",
+  "37": "baixo_37.ogg",
+  "38": "baixo_38.ogg",
+  "39": "baixo_39.ogg"
+ }
+}

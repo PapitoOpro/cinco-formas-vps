@@ -31,6 +31,7 @@ const R = [
   },
   {
     n: "Funk",
+    sw: 0.12, // swing leve de semicolcheia
     q: 16,
     k: [0, 3, 7, 10],
     s: [4, 12],
@@ -126,6 +127,8 @@ const R = [
   },
   {
     n: "Swing (jazz)",
+    p: 1, // comping de piano elétrico em vez de violão
+    jz: 1, // swing de colcheia que varia com o andamento
     q: 12,
     k: [],
     f: [0, 3, 6, 9],

@@ -3,6 +3,7 @@ import { md } from "./escala.js";
 import { formaDaRegiao, midis } from "./acordes.js";
 import { Q, build } from "./bases.js";
 import { R } from "./ritmos.js";
+import { quando, deslocamento, forca } from "./groove.js";
 import { S } from "./estado.js";
 import { batida } from "./movimento.js";
 import {
@@ -13,6 +14,7 @@ import {
   osc,
   HIT,
   keys,
+  strum,
   bass,
   click,
   later,
@@ -93,8 +95,11 @@ function step() {
     }
     const c = pl.cs[pl.b],
       prox = pl.cs[(pl.b + 1) % pl.cs.length];
+    const sh = deslocamento(rr, i, bt, dt, S.bpm),
+      qd = (p) => quando(t + sh, p, ac.currentTime);
     for (const k in HIT)
-      if (rr[k] && rr[k].includes(i)) HIT[k](t, i % bt === 0);
+      if (rr[k] && rr[k].includes(i))
+        HIT[k](qd(k), i % bt === 0, forca(k, i, bt, rr));
     for (const [s, n, d] of rr.b)
       if (s === i) {
         const o = low(c.r),
@@ -107,15 +112,22 @@ function step() {
               : n === "A"
                 ? nx - 1
                 : o + Q[c.q][n === "3" ? 1 : 2],
-          t,
+          qd("b"),
           d * dt,
+          forca("b", i, bt, rr),
         );
       }
     for (const [s, d] of rr.c)
-      if (s === i)
-        midis(formaDaRegiao(c.r, c.q, S.casa, c.k, c.m)).forEach((m, j) =>
-          keys(m, t + j * 0.006, d * dt, 0.1),
-        );
+      if (s === i) {
+        const ms = midis(formaDaRegiao(c.r, c.q, S.casa, c.k, c.m)),
+          tc = qd("c"),
+          fc = forca("c", i, bt, rr);
+        if (rr.p) ms.forEach((m, j) => keys(m, tc + j * 0.006, d * dt, 0.1 * fc));
+        else {
+          const baixo = i % (bt % 2 ? bt : bt / 2) === 0; // tempo/contratempo
+          strum(ms.sort((a, b) => a - b), tc, d * dt, 0.3 * fc, baixo, bus.c);
+        }
+      }
     if (i % bt === 0) {
       if (rr.met)
         osc(
