@@ -5,7 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "npx http-server public -p 8080 -c-1",
-    "test": "node --test"
+    "test": "node --test",
+    "vendor": "esbuild tools/motion-entrada.js --bundle --minify --format=esm --outfile=public/js/vendor/motion.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "motion": "^15.0.3"
+  }
 }

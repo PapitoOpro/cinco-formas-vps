@@ -3,6 +3,7 @@ import { md } from "./escala.js";
 import { Q, build } from "./bases.js";
 import { R } from "./ritmos.js";
 import { S } from "./estado.js";
+import { batida } from "./movimento.js";
 import {
   ac,
   bus,
@@ -24,10 +25,12 @@ let pl = null,
 const tocando = () => pl;
 const ligar = (f) => (draw = f);
 const low = (pc) => 36 + md(pc - 4) + 4,
-  pulso = (n) =>
+  pulso = (n) => {
     [...$("pulso").children].forEach((e, i) =>
       e.classList.toggle("on", i === n),
     );
+    batida(n);
+  };
 function stop() {
   clearInterval(timer);
   silenciar();

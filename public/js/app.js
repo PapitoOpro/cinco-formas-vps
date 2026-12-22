@@ -45,6 +45,7 @@ function draw() {
   $("casav").textContent = S.casa;
   $("bpmv").textContent = S.bpm;
   $("play").textContent = tocando() ? "Parar" : "Tocar base";
+  $("play").classList.toggle("rodando", !!tocando());
   pintar();
 }
 const toggle = () => {
