@@ -56,7 +56,7 @@ Os testes e verificações no navegador não substituem a validação final em c
 ### 4. Validar e publicar com segurança
 
 - [ ] Testar áudio, layout, instalação e uso offline em celulares Android e iPhone.
-- [ ] Conferir navegação por teclado, foco visível, contraste e funcionamento com movimento reduzido.
+- [x] Conferir navegação por teclado, foco visível, contraste e funcionamento com movimento reduzido (auditoria de código e navegador; falta testar com leitor de tela real).
 - [ ] Recolher feedback de pessoas que testarem o site; usar os relatos para priorização, não como condição para continuar desenvolvendo.
 - [ ] Repetir `npm.cmd test` e `node tools/versionar.mjs` antes de preparar uma publicação.
 - [ ] Conferir o cache do service worker e os arquivos gerados antes do deploy.

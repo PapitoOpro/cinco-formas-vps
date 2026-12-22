@@ -85,6 +85,9 @@ button.go {
   background: var(--on);
   color: var(--inv);
 }
+[tabindex="-1"]:focus {
+  outline: none;
+}
 :focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 2px;

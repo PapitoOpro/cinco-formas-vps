@@ -100,7 +100,7 @@ function draw() {
     b.textContent = n + (f === "n" ? "m" : "");
     b.setAttribute("aria-pressed", k === ton);
     b.classList.toggle("pendente", !!tocando() && tocando().want === k);
-    b.setAttribute("aria-label", pt(n) + (f === "n" ? " menor" : " maior"));
+    b.setAttribute("aria-label", `${b.textContent}, ${pt(n)}${f === "n" ? " menor" : " maior"}`);
   });
   const d = p - S.casa;
   $("pos").textContent =
@@ -564,7 +564,7 @@ function drawHarmonia() {
   if (!$("harmonia-tons").children.length)
     $("harmonia-tons").innerHTML = KM.map((_, key) => {
       const name = nome(key, "M");
-      return `<button type="button" data-tom="${key}" aria-label="Tom ${pt(name)} maior">${name}</button>`;
+      return `<button type="button" data-tom="${key}" aria-label="${name}, ${pt(name)} maior">${name}</button>`;
     }).join("");
   [...$("harmonia-tons").querySelectorAll("[data-tom]")].forEach((b) =>
     b.setAttribute("aria-pressed", +b.dataset.tom === harmoniaKey),
@@ -672,22 +672,29 @@ $("harmonia-progressao-add").onclick = (e) => {
   if (!b || harmoniaGraus.length >= PROGRESSAO_MAX) return;
   harmoniaGraus.push(+b.dataset.add);
   drawProgressao();
+  $("harmonia-progressao-add").querySelector(`[data-add="${b.dataset.add}"]`)?.focus();
 };
 $("harmonia-progressao-prontas").onclick = (e) => {
   const b = e.target.closest("[data-pronta]");
   if (!b) return;
   harmoniaGraus = [...PROGRESSOES_PRONTAS[+b.dataset.pronta].graus];
   drawProgressao();
+  $("harmonia-progressao-prontas").querySelector(`[data-pronta="${b.dataset.pronta}"]`)?.focus();
 };
 $("harmonia-progressao-lista").onclick = (e) => {
   const b = e.target.closest("[data-remover]");
   if (!b) return;
-  harmoniaGraus.splice(+b.dataset.remover, 1);
+  const posicao = +b.dataset.remover;
+  harmoniaGraus.splice(posicao, 1);
   drawProgressao();
+  const botoes = $("harmonia-progressao-lista").querySelectorAll("[data-remover]");
+  (botoes[Math.min(posicao, botoes.length - 1)] ??
+    $("harmonia-progressao-add").querySelector("button"))?.focus();
 };
 $("harmonia-progressao-limpar").onclick = () => {
   harmoniaGraus = [];
   drawProgressao();
+  $("harmonia-progressao-add").querySelector("button")?.focus();
 };
 $("harmonia-progressao-bpm").oninput = (e) => {
   $("harmonia-progressao-bpm-valor").textContent = e.target.value;
@@ -741,6 +748,10 @@ function updateView() {
     }
     if (currentView === "harmony") drawHarmonia();
     const target = $(hash.slice(1));
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
     if (target)
       target.scrollIntoView({
         block: "start",
