@@ -7,7 +7,12 @@ set -euo pipefail
 : "${VPS:?defina VPS=usuario@host}"
 DEST="${DEST:-/opt/mao-firme}"
 PORTA=8085
-SSH_OPTS=${SSH_KEY:+-i "$SSH_KEY"}
+SSH_OPTS="${SSH_KEY:+-i $SSH_KEY} ${SSH_EXTRA:-}"
+
+# Confere que todo arquivo do cache (sw.js) e todo import existe aqui. Evita publicar
+# pela metade quando o OneDrive ainda não terminou de sincronizar.
+ARQUIVOS=$(node tools/conferir.mjs) || { echo "Abortado: sincronize a pasta (OneDrive) e tente de novo." >&2; exit 1; }
+echo "Conferidos: $(echo $ARQUIVOS | wc -w) arquivos."
 
 npm test --silent
 
