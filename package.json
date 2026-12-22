@@ -1,0 +1,11 @@
+{
+  "name": "cinco-formas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx http-server public -p 8080 -c-1",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
