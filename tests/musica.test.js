@@ -1,16 +1,8 @@
-// Confere a teoria musical do app. Lê o código direto de public/index.html;
-// na Fase 0 do PLANO.md, troque a leitura abaixo por imports dos módulos.
+// Confere a teoria musical do app, importando os módulos de public/js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-
-const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-const trecho = (de, ate) => html.slice(html.indexOf(de), html.indexOf(ate));
-const { B, Q, build, place, notes, md } = new Function(`
-  const OPEN=[40,45,50,55,59,64], md=(a,b=12)=>((a%b)+b)%b;
-  ${trecho('/*LOGIC*/', '/*END*/')}
-  ${trecho('const KM = [', '/*FIMBASES*/')}
-  return { B, Q, build, place, notes, md };`)();
+import { place, notes, md } from '../public/js/escala.js';
+import { B, Q, build } from '../public/js/bases.js';
 
 const ESCALAS = {
   M: [0, 2, 4, 5, 7, 9, 11],

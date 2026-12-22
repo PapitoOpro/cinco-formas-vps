@@ -1,0 +1,141 @@
+export let ac,
+  bus = {};
+let noise,
+  tos = [];
+const vol = (S) => {
+  for (const k of "dbck")
+    if (bus[k])
+      bus[k].gain.setTargetAtTime(
+        (S["v_" + k] / 100) ** 1.5,
+        ac.currentTime,
+        0.02,
+      );
+};
+function audio(S) {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const n = ac.createBuffer(1, ac.sampleRate, ac.sampleRate),
+      a = n.getChannelData(0);
+    for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+    noise = n;
+  }
+  ac.resume();
+  if (bus.out) bus.out.disconnect();
+  const cp = ac.createDynamicsCompressor(),
+    out = ac.createGain();
+  out.gain.value = 0.9;
+  out.connect(cp).connect(ac.destination);
+  bus = { out };
+  for (const k of "dbck") {
+    bus[k] = ac.createGain();
+    bus[k].gain.value = (S["v_" + k] / 100) ** 1.5;
+    bus[k].connect(out);
+  }
+}
+const env = (t, a, v, d, to) => {
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  g.connect(to);
+  return g;
+};
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+const osc = (ty, f, t, d, to) => {
+  const o = ac.createOscillator();
+  o.type = ty;
+  o.frequency.setValueAtTime(f, t);
+  o.connect(to);
+  o.start(t);
+  o.stop(t + d + 0.05);
+  return o;
+};
+const nz = (t, d, v, ty, f, q = 0.7) => {
+  const s = ac.createBufferSource(),
+    b = ac.createBiquadFilter();
+  s.buffer = noise;
+  b.type = ty;
+  b.frequency.value = f;
+  b.Q.value = q;
+  s.connect(b).connect(env(t, 0.001, v, d, bus.d));
+  s.start(t, Math.random() * 0.5);
+  s.stop(t + d + 0.05);
+};
+const kick = (t, v = 0.9, f = 130, d = 0.22) =>
+  osc(
+    "sine",
+    f,
+    t,
+    d,
+    env(t, 0.002, v, d, bus.d),
+  ).frequency.exponentialRampToValueAtTime(48, t + 0.09);
+const HIT = {
+  k: (t) => kick(t),
+  u: (t) => kick(t, 1, 82, 0.45),
+  s: (t) => {
+    nz(t, 0.16, 0.5, "highpass", 1500);
+    osc("triangle", 190, t, 0.1, env(t, 0.001, 0.4, 0.1, bus.d));
+  },
+  g: (t) => nz(t, 0.06, 0.12, "highpass", 1800),
+  h: (t, a) => nz(t, 0.045, a ? 0.2 : 0.12, "highpass", 8000),
+  y: (t, a) => nz(t, 0.3, a ? 0.16 : 0.1, "bandpass", 9000, 0.6),
+  r: (t) => {
+    osc("triangle", 1700, t, 0.03, env(t, 0.001, 0.4, 0.03, bus.d));
+    nz(t, 0.02, 0.2, "bandpass", 2500, 2);
+  },
+  x: (t, a) => nz(t, 0.05, a ? 0.14 : 0.06, "bandpass", 6500, 1),
+};
+const keys = (m, t, d, v) => {
+  d = Math.max(0.12, d);
+  const g = env(t, 0.006, v, d + 0.12, bus.c),
+    o = osc("sine", hz(m), t, d + 0.2, g),
+    mg = ac.createGain();
+  mg.gain.setValueAtTime(hz(m) * 1.4, t);
+  mg.gain.exponentialRampToValueAtTime(
+    hz(m) * 0.08,
+    t + Math.min(d, 0.5) + 0.1,
+  );
+  mg.connect(o.frequency);
+  osc("sine", hz(m), t, d + 0.2, mg);
+};
+const bass = (m, t, d) => {
+  const lp = ac.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 620;
+  lp.connect(env(t, 0.008, 0.6, Math.max(0.12, d), bus.b));
+  osc("triangle", hz(m), t, d + 0.1, lp);
+  osc("sine", hz(m), t, d + 0.1, lp);
+};
+const click = (t, f) =>
+  osc("square", f, t, 0.03, env(t, 0.001, 0.35, 0.03, bus.k));
+const tone = (m, t, d) =>
+  osc("triangle", hz(m), t, d, env(t, 0.008, 0.35, d, bus.out));
+const later = (t, f) => {
+  const id = setTimeout(
+    () => {
+      tos = tos.filter((x) => x !== id);
+      f();
+    },
+    Math.max(0, (t - ac.currentTime) * 1000),
+  );
+  tos.push(id);
+};
+const silenciar = () => {
+  tos.forEach(clearTimeout);
+  tos = [];
+  if (bus.out) bus.out.gain.setTargetAtTime(0, ac.currentTime, 0.015);
+};
+export {
+  vol,
+  audio,
+  env,
+  hz,
+  osc,
+  HIT,
+  keys,
+  bass,
+  click,
+  tone,
+  later,
+  silenciar,
+};
