@@ -19,6 +19,9 @@ import { B, build } from "./bases.js";
 import {
   campoHarmonico,
   aplicacaoPentatonicaII_V_I,
+  montarProgressao,
+  PROGRESSAO_MAX,
+  PROGRESSOES_PRONTAS,
 } from "./harmonia.js";
 import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
@@ -588,6 +591,7 @@ function drawHarmonia() {
       </article>`;
     })
     .join("");
+  drawProgressao();
 }
 function ouvirAcordes(acordes) {
   stop();
@@ -617,6 +621,72 @@ $("harmonia-acordes").onclick = (e) => {
   if (!b) return;
   const acorde = campoHarmonico(harmoniaKey, harmoniaFormato)[+b.dataset.harmonia];
   if (acorde) ouvirAcordes([acorde]);
+};
+let harmoniaGraus = [1, 4, 5, 1];
+function drawProgressao() {
+  const campo = campoHarmonico(harmoniaKey, harmoniaFormato);
+  $("harmonia-progressao-add").innerHTML = campo
+    .map(
+      (a, i) =>
+        `<button type="button" data-add="${i + 1}" aria-label="Adicionar ${a.simbolo} (${a.romano})">${a.romano}<small>${a.simbolo}</small></button>`,
+    )
+    .join("");
+  $("harmonia-progressao-add").querySelectorAll("button").forEach((b) => {
+    b.disabled = harmoniaGraus.length >= PROGRESSAO_MAX;
+  });
+  $("harmonia-progressao-prontas").innerHTML = PROGRESSOES_PRONTAS.map(
+    (p, i) => `<button type="button" data-pronta="${i}">${p.nome}</button>`,
+  ).join("");
+  const acordes = harmoniaGraus.length
+    ? montarProgressao(harmoniaKey, harmoniaFormato, harmoniaGraus)
+    : [];
+  $("harmonia-progressao-lista").innerHTML = acordes
+    .map(
+      (a, i) =>
+        `<li><span>${a.romano}</span><b>${a.simbolo}</b><button type="button" data-remover="${i}" aria-label="Remover ${a.simbolo}, posição ${i + 1}">×</button></li>`,
+    )
+    .join("");
+  $("harmonia-progressao-vazia").hidden = acordes.length > 0;
+  $("harmonia-progressao-ouvir").disabled = !acordes.length;
+  $("harmonia-progressao-limpar").disabled = !acordes.length;
+}
+$("harmonia-progressao-add").onclick = (e) => {
+  const b = e.target.closest("[data-add]");
+  if (!b || harmoniaGraus.length >= PROGRESSAO_MAX) return;
+  harmoniaGraus.push(+b.dataset.add);
+  drawProgressao();
+};
+$("harmonia-progressao-prontas").onclick = (e) => {
+  const b = e.target.closest("[data-pronta]");
+  if (!b) return;
+  harmoniaGraus = [...PROGRESSOES_PRONTAS[+b.dataset.pronta].graus];
+  drawProgressao();
+};
+$("harmonia-progressao-lista").onclick = (e) => {
+  const b = e.target.closest("[data-remover]");
+  if (!b) return;
+  harmoniaGraus.splice(+b.dataset.remover, 1);
+  drawProgressao();
+};
+$("harmonia-progressao-limpar").onclick = () => {
+  harmoniaGraus = [];
+  drawProgressao();
+};
+$("harmonia-progressao-bpm").oninput = (e) => {
+  $("harmonia-progressao-bpm-valor").textContent = e.target.value;
+};
+$("harmonia-progressao-ouvir").onclick = () => {
+  if (!harmoniaGraus.length) return;
+  const acordes = montarProgressao(harmoniaKey, harmoniaFormato, harmoniaGraus);
+  const beat = 60 / +$("harmonia-progressao-bpm").value;
+  stop();
+  audio(S);
+  const inicio = ac.currentTime + 0.1;
+  acordes.forEach((acorde, i) => {
+    const t = inicio + i * 4 * beat;
+    acorde.notas.forEach((n) => tone(n.midi, t, 4 * beat * 0.95));
+    for (let b = 0; b < 4; b++) click(t + b * beat, b === 0 ? 1500 : 1000);
+  });
 };
 $("harmonia-exemplo").onclick = () => {
   const acordes = campoHarmonico(harmoniaKey, harmoniaFormato);

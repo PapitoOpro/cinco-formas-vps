@@ -147,3 +147,30 @@ export function aplicacaoPentatonicaII_V_I(key) {
     };
   });
 }
+
+export const PROGRESSAO_MAX = 16;
+export const PROGRESSOES_PRONTAS = [
+  { nome: "I–IV–V–I", graus: [1, 4, 5, 1] },
+  { nome: "ii–V–I", graus: [2, 5, 1] },
+  { nome: "I–vi–IV–V", graus: [1, 6, 4, 5] },
+  { nome: "I–vi–ii–V", graus: [1, 6, 2, 5] },
+];
+
+export function validarGraus(graus) {
+  if (
+    !Array.isArray(graus) ||
+    graus.length < 1 ||
+    graus.length > PROGRESSAO_MAX ||
+    !graus.every((g) => Number.isInteger(g) && g >= 1 && g <= 7)
+  )
+    throw new RangeError(
+      `Progressão inválida: use de 1 a ${PROGRESSAO_MAX} graus entre 1 e 7`,
+    );
+  return graus;
+}
+
+export function montarProgressao(key, formato, graus) {
+  validarGraus(graus);
+  const campo = campoHarmonico(key, formato);
+  return graus.map((g) => campo[g - 1]);
+}

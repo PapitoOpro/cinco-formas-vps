@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   aplicacaoPentatonicaII_V_I,
   campoHarmonico,
+  montarProgressao,
+  PROGRESSAO_MAX,
+  PROGRESSOES_PRONTAS,
 } from "../public/js/harmonia.js";
 
 const simbolos = (tom, formato) =>
@@ -94,4 +97,27 @@ test("II–V–I: notas da pentatônica seguem a escala anunciada", () => {
 test("aplicacaoPentatonicaII_V_I rejeita tom inválido", () => {
   for (const tom of [-1, 12, 0.5, null])
     assert.throws(() => aplicacaoPentatonicaII_V_I(tom), RangeError);
+});
+
+test("montarProgressao devolve os acordes do campo na ordem dos graus", () => {
+  const prog = montarProgressao(0, "setimas", [2, 5, 1]);
+  assert.deepEqual(prog.map((a) => a.simbolo), ["Dm7", "G7", "Cmaj7"]);
+  assert.deepEqual(
+    montarProgressao(7, "triades", [1, 4, 5, 1]).map((a) => a.simbolo),
+    ["G", "C", "D", "G"],
+  );
+  assert.equal(montarProgressao(0, "triades", Array(PROGRESSAO_MAX).fill(1)).length, PROGRESSAO_MAX);
+});
+
+test("montarProgressao rejeita graus inválidos, vazio e excesso", () => {
+  for (const graus of [[], [0], [8], [1.5], ["1"], null, Array(PROGRESSAO_MAX + 1).fill(1)])
+    assert.throws(() => montarProgressao(0, "triades", graus), RangeError);
+  assert.throws(() => montarProgressao(12, "triades", [1]), RangeError);
+});
+
+test("progressões prontas são válidas nos 12 tons e nos dois formatos", () => {
+  for (const p of PROGRESSOES_PRONTAS)
+    for (let tom = 0; tom < 12; tom++)
+      for (const f of ["triades", "setimas"])
+        assert.equal(montarProgressao(tom, f, p.graus).length, p.graus.length, p.nome);
 });

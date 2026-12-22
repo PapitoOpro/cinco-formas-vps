@@ -768,6 +768,63 @@
             <div class="harmonia-acordes" id="harmonia-acordes"></div>
           </div>
         </section>
+        <section
+          class="band harmonia-montador"
+          id="harmonia-montador"
+          aria-labelledby="harmonia-montador-titulo"
+        >
+          <div class="in">
+            <h2 id="harmonia-montador-titulo">Monte sua progressão</h2>
+            <p>
+              Escolha os graus na ordem que quiser (até 16). Cada acorde dura um
+              compasso e usa o tom e o tipo de acorde selecionados acima.
+            </p>
+            <p class="harmonia-rotulo">Progressões prontas</p>
+            <div
+              class="harmonia-botoes"
+              id="harmonia-progressao-prontas"
+              role="group"
+              aria-label="Progressões prontas"
+            ></div>
+            <p class="harmonia-rotulo">Adicionar acorde</p>
+            <div
+              class="harmonia-botoes harmonia-add"
+              id="harmonia-progressao-add"
+              role="group"
+              aria-label="Adicionar acorde à progressão"
+            ></div>
+            <p class="harmonia-rotulo">Sua progressão</p>
+            <p id="harmonia-progressao-vazia" hidden>
+              Nenhum acorde ainda. Adicione graus acima.
+            </p>
+            <ol
+              class="harmonia-lista"
+              id="harmonia-progressao-lista"
+              aria-live="polite"
+            ></ol>
+            <div class="harmonia-controles">
+              <label for="harmonia-progressao-bpm">
+                <span>
+                  Andamento:
+                  <output id="harmonia-progressao-bpm-valor">80</output> BPM
+                </span>
+                <input
+                  id="harmonia-progressao-bpm"
+                  type="range"
+                  min="40"
+                  max="160"
+                  value="80"
+                />
+              </label>
+              <button type="button" id="harmonia-progressao-ouvir">
+                Ouvir progressão
+              </button>
+              <button type="button" id="harmonia-progressao-limpar">
+                Limpar
+              </button>
+            </div>
+          </div>
+        </section>
         <section class="band harmonia-explicacao">
           <div class="in">
             <h2>Como usar esse mapa</h2>
