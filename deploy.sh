@@ -31,6 +31,9 @@ tar --exclude=node_modules --exclude=.git --exclude=tests --exclude='*.md' \
 
 ssh $SSH_OPTS "$VPS" "set -e
   cd '$DEST' && docker compose up -d
+  # o compose não reinicia o nginx quando só o nginx.conf muda: valida e recarrega (sem derrubar)
+  docker compose exec -T mao-firme nginx -t
+  docker compose exec -T mao-firme nginx -s reload
   sleep 2
   curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:$PORTA/
   for f in $ARQUIVOS; do
