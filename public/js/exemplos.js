@@ -1,11 +1,11 @@
-// Exemplos sonoros das seções de teoria. Usam o mesmo som do app (cordas dedilhadas).
+// Exemplos sonoros das seções de teoria. Usam o mesmo som do app.
 import { ac, audio, keys, tone } from "./audio.js";
 import { forma, midis } from "./acordes.js";
 import { S } from "./estado.js";
 
 const CASA = 5,
   acorde = (r, q, t, d) =>
-    midis(forma(r, q, CASA)).forEach((m, j) => keys(m, t + j * 0.02, d, 0.13));
+    midis(forma(r, q, CASA)).forEach((m, j) => keys(m, t + j * 0.006, d, 0.1));
 
 // corda Sol solta = 55; o número é a casa
 const ALVO = [

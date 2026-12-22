@@ -1,4 +1,3 @@
-import { dedilhada } from "./corda.js";
 export let ac,
   bus = {};
 let noise,
@@ -31,52 +30,12 @@ function audio(S) {
   out.gain.value = 0.9;
   out.connect(cp).connect(ac.destination);
   bus = { out };
-  const sala = ac.createConvolver(),
-    molhado = ac.createGain();
-  sala.buffer = respostaSala();
-  molhado.gain.value = 0.16;
-  out.connect(sala).connect(molhado).connect(cp);
   for (const k of "dbck") {
     bus[k] = ac.createGain();
     bus[k].gain.value = (S["v_" + k] / 100) ** 1.5;
     bus[k].connect(out);
   }
 }
-let ir;
-const respostaSala = () => {
-  if (ir) return ir;
-  const n = Math.floor(ac.sampleRate * 1.1);
-  ir = ac.createBuffer(2, n, ac.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = ir.getChannelData(c);
-    for (let i = 0; i < n; i++)
-      d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.6;
-  }
-  return ir;
-};
-// uma corda dedilhada por nota, calculada uma vez e guardada
-const cordas = new Map();
-const corda = (m) => {
-  if (!cordas.has(m)) {
-    const x = dedilhada(hz(m), ac.sampleRate, 1.5),
-      b = ac.createBuffer(1, x.length, ac.sampleRate);
-    b.copyToChannel(x, 0);
-    cordas.set(m, b);
-  }
-  return cordas.get(m);
-};
-const dedilhar = (m, t, d, v, to) => {
-  const s = ac.createBufferSource(),
-    g = ac.createGain(),
-    fim = t + Math.max(0.15, d);
-  s.buffer = corda(m);
-  g.gain.setValueAtTime(v, t);
-  g.gain.setValueAtTime(v, fim);
-  g.gain.exponentialRampToValueAtTime(0.0001, fim + 0.14);
-  s.connect(g).connect(to);
-  s.start(t);
-  s.stop(fim + 0.18);
-};
 const env = (t, a, v, d, to) => {
   const g = ac.createGain();
   g.gain.setValueAtTime(0.0001, t);
@@ -136,18 +95,31 @@ const HIT = {
   },
   x: (t, a) => nz(t, 0.05, a ? 0.14 : 0.06, "bandpass", 6500, 1),
 };
-// acordes e baixo: cordas de violão/guitarra; o volume vem do controle de cada instrumento
-const keys = (m, t, d, v) => dedilhar(m, t, d, v * 1.8, bus.c);
+const keys = (m, t, d, v) => {
+  d = Math.max(0.12, d);
+  const g = env(t, 0.006, v, d + 0.12, bus.c),
+    o = osc("sine", hz(m), t, d + 0.2, g),
+    mg = ac.createGain();
+  mg.gain.setValueAtTime(hz(m) * 1.4, t);
+  mg.gain.exponentialRampToValueAtTime(
+    hz(m) * 0.08,
+    t + Math.min(d, 0.5) + 0.1,
+  );
+  mg.connect(o.frequency);
+  osc("sine", hz(m), t, d + 0.2, mg);
+};
 const bass = (m, t, d) => {
   const lp = ac.createBiquadFilter();
   lp.type = "lowpass";
-  lp.frequency.value = 800;
-  lp.connect(bus.b);
-  dedilhar(m, t, d, 0.6, lp);
+  lp.frequency.value = 620;
+  lp.connect(env(t, 0.008, 0.6, Math.max(0.12, d), bus.b));
+  osc("triangle", hz(m), t, d + 0.1, lp);
+  osc("sine", hz(m), t, d + 0.1, lp);
 };
 const click = (t, f) =>
   osc("square", f, t, 0.03, env(t, 0.001, 0.35, 0.03, bus.k));
-const tone = (m, t, d) => dedilhar(m, t, d, 0.5, bus.out);
+const tone = (m, t, d) =>
+  osc("triangle", hz(m), t, d, env(t, 0.008, 0.35, d, bus.out));
 const later = (t, f) => {
   const id = setTimeout(
     () => {

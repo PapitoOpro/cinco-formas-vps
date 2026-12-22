@@ -114,7 +114,7 @@ function step() {
     for (const [s, d] of rr.c)
       if (s === i)
         midis(formaDaRegiao(c.r, c.q, S.casa, c.k, c.m)).forEach((m, j) =>
-          keys(m, t + j * 0.014, d * dt, 0.13),
+          keys(m, t + j * 0.006, d * dt, 0.1),
         );
     if (i % bt === 0) {
       if (rr.met)
