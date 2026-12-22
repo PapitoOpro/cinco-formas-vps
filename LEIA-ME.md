@@ -28,5 +28,5 @@ Site estático: não tem banco de dados, senha nem back-end. Os exemplos usam
 ## Depois de publicar
 
 - No celular, use "Adicionar à tela inicial" para instalar como aplicativo.
-- No iPhone, se não sair som, desligue o modo silencioso.
+- No iPhone com iOS 17 ou mais novo, o som sai mesmo no modo silencioso. Em versões anteriores, desligue o modo silencioso.
 - Para atualizar, troque os arquivos de `public`. O visitante recebe a versão nova ao recarregar.

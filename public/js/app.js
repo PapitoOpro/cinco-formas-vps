@@ -46,11 +46,12 @@ function draw() {
     const n = nome(k, f);
     b.textContent = n + (f === "n" ? "m" : "");
     b.setAttribute("aria-pressed", k === ton);
+    b.classList.toggle("pendente", !!tocando() && tocando().want === k);
     b.setAttribute("aria-label", pt(n) + (f === "n" ? " menor" : " maior"));
   });
   const d = p - S.casa;
   $("pos").textContent =
-    `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${MN[v.mode]}, forma ${i + 1}, ${d ? (d < 0 ? "uma casa para trás" : "uma casa para a frente") : "sem mover a mão"}`;
+    `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${MN[v.mode]}, forma ${i + 1}, ${d ? (d < 0 ? "uma casa para trás" : "uma casa para a frente") : "sem mover a mão"}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
   const ch = c ? tocando().ch : build(S.base, S.key),
     hx = ch.map((a) => `<span>${a.n}</span>`).join("");
   if (hx !== seqHtml) $("seq").innerHTML = seqHtml = hx;
@@ -100,25 +101,36 @@ $("ouvir").onclick = () => {
 $("tons").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (tocando() && !tocando().intro) tocando().want = +b.dataset.k;
-  else {
+  if (tocando() && !tocando().intro) {
+    tocando().want = +b.dataset.k;
+    draw();
+  } else {
     S.key = +b.dataset.k;
     if (tocando()) tocando().ton = tocando().show = S.key;
     draw();
   }
   save();
 };
-let taps = [];
+let taps = [],
+  tapTimer;
 $("tap").onclick = () => {
-  const n = performance.now();
+  const n = performance.now(),
+    bt = $("tap");
   if (n - taps[taps.length - 1] > 2000) taps = [];
   taps.push(n);
   taps = taps.slice(-5);
+  bt.classList.remove("batida");
+  void bt.offsetWidth; // reinicia a animação
+  bt.classList.add("batida");
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => (bt.textContent = "Bater tempo"), 2000);
+  if (taps.length === 1) bt.textContent = "Continue batendo";
   if (taps.length > 1) {
     S.bpm = Math.min(
       220,
       Math.max(40, Math.round((60000 * (taps.length - 1)) / (n - taps[0]))),
     );
+    bt.textContent = `${S.bpm} bpm`;
     draw();
     save();
   }
@@ -138,10 +150,12 @@ on("ritmo", (v) => (S.ritmo = +v));
 on("mod", (v) => (S.mod = v));
 on("cada", (v) => (S.cada = +v));
 on("modo", (v) => {
-  stop();
   S.mode = v;
   const f = v === "M" ? "M" : "n";
-  if (B[S.base].f !== f) S.base = B.findIndex((b) => b.f === f);
+  if (B[S.base].f !== f) {
+    S.base = B.findIndex((b) => b.f === f);
+    if (tocando()) tocando().novo = 1;
+  }
   draw();
 });
 on("rot", (v) => {
@@ -174,9 +188,9 @@ for (const k of "dbck")
     "oninput",
   );
 const PRE = [
-  { key: 0, base: 0, ritmo: 0, bpm: 60, mod: "0" },
-  { key: 7, base: 4, ritmo: 0, bpm: 70, mod: "0" },
-  { key: 2, base: 6, ritmo: 3, bpm: 75, mod: "0" },
+  { key: 0, base: 0, ritmo: 0, bpm: 60, mod: "0", cada: 1, casa: 6 },
+  { key: 7, base: 4, ritmo: 0, bpm: 70, mod: "0", cada: 1 },
+  { key: 2, base: 6, ritmo: 3, bpm: 75, mod: "0", cada: 1 },
   { key: 0, base: 1, ritmo: 6, bpm: 90, mod: "5", cada: 2 },
 ];
 document.querySelectorAll("[data-pre]").forEach(
@@ -262,14 +276,19 @@ $("acordes").onclick = () => {
         : "smooth",
     });
 };
+let exTimer;
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ex]");
   if (!b) return;
   stop();
   draw();
   const dur = exemplo(b.dataset.ex, +b.dataset.i);
+  document
+    .querySelectorAll("[data-ex].tocando")
+    .forEach((x) => x.classList.remove("tocando"));
+  clearTimeout(exTimer);
   b.classList.add("tocando");
-  setTimeout(() => b.classList.remove("tocando"), dur * 1000);
+  exTimer = setTimeout(() => b.classList.remove("tocando"), dur * 1000);
 });
 ligar(draw);
 revelar();

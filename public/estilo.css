@@ -645,3 +645,25 @@ button[aria-pressed="true"] {
   font-size: 14px;
   margin-right: 4px;
 }
+
+/* Tom escolhido com a base tocando: vale no próximo compasso */
+.tons button.pendente {
+  outline: 2px dashed var(--ouro);
+  outline-offset: 2px;
+  animation: pendente 0.9s ease-in-out infinite alternate;
+}
+@keyframes pendente {
+  to {
+    background: rgba(255, 176, 32, 0.22);
+  }
+}
+/* Bater tempo: acende a cada toque */
+#tap.batida {
+  animation: batida 0.25s ease-out;
+}
+@keyframes batida {
+  from {
+    background: rgba(255, 176, 32, 0.5);
+    border-color: var(--ouro);
+  }
+}

@@ -13,6 +13,10 @@ const vol = (S) => {
       );
 };
 function audio(S) {
+  // iOS 17+: toca mesmo com o iPhone no modo silencioso
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+  } catch {}
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     const n = ac.createBuffer(1, ac.sampleRate, ac.sampleRate),
@@ -119,7 +123,13 @@ const HIT = {
   },
   g: (t) => nz(t, 0.06, 0.12, "highpass", 1800),
   h: (t, a) => nz(t, 0.045, a ? 0.2 : 0.12, "highpass", 8000),
-  y: (t, a) => nz(t, 0.3, a ? 0.16 : 0.1, "bandpass", 9000, 0.6),
+  // prato de condução: corpo do prato e ataque da baqueta
+  y: (t, a) => {
+    nz(t, 0.5, a ? 0.36 : 0.26, "bandpass", 5200, 0.9);
+    nz(t, 0.06, a ? 0.16 : 0.1, "highpass", 9000);
+  },
+  // bumbo leve, tocado em todos os tempos no jazz
+  f: (t) => kick(t, 0.38, 110, 0.18),
   r: (t) => {
     osc("triangle", 1700, t, 0.03, env(t, 0.001, 0.4, 0.03, bus.d));
     nz(t, 0.02, 0.2, "bandpass", 2500, 2);

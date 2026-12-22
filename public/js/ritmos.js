@@ -128,6 +128,7 @@ const R = [
     n: "Swing (jazz)",
     q: 12,
     k: [],
+    f: [0, 3, 6, 9],
     s: [],
     y: [0, 3, 5, 6, 9, 11],
     h: [3, 9],
@@ -177,7 +178,7 @@ const R = [
     c: [[0, 11]],
   },
   {
-    n: "Só acordes",
+    n: "Acordes e baixo",
     q: 16,
     k: [],
     s: [],
