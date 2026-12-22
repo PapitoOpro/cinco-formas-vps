@@ -9,7 +9,7 @@ const trecho = (de, ate) => html.slice(html.indexOf(de), html.indexOf(ate));
 const { B, Q, build, place, notes, md } = new Function(`
   const OPEN=[40,45,50,55,59,64], md=(a,b=12)=>((a%b)+b)%b;
   ${trecho('/*LOGIC*/', '/*END*/')}
-  ${trecho('const KM=[', '/*FIMBASES*/')}
+  ${trecho('const KM = [', '/*FIMBASES*/')}
   return { B, Q, build, place, notes, md };`)();
 
 const ESCALAS = {
