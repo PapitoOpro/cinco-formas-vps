@@ -20,9 +20,13 @@
     <nav class="site-nav" aria-label="Navegação principal">
       <div class="site-nav-in">
         <a class="site-brand" href="#inicio">Estudo musical</a>
+        <label class="site-instrumento">
+          <span>Instrumento</span>
+          <select id="instrumento-select"></select>
+        </label>
         <div class="site-nav-links">
           <a href="#estudos">Estudos</a>
-          <a href="#estudo-maior">Cinco formas</a>
+          <a href="#estudo-maior">Escala maior</a>
           <a href="#estudo-pentatonica">Pentatônica</a>
           <a href="#estudo-harmonia">Harmonia</a>
         </div>
@@ -42,7 +46,7 @@
               interativas feitas para o instrumento.
             </p>
             <a class="home-cta" href="#estudo-maior">
-              Começar pelas cinco formas
+              Começar pela escala maior
             </a>
             <p class="home-caption">Sem login. No seu ritmo.</p>
           </div>
@@ -80,8 +84,8 @@
             <li class="study-row study-row-available">
               <span class="study-number" aria-hidden="true">01</span>
               <div class="study-copy">
-                <h3>Cinco formas da escala maior</h3>
-                <p>Braço interativo, bases, ritmos e exemplos para praticar.</p>
+                <h3>Escala maior</h3>
+                <p>Modelo de cinco formas no braço, com bases, ritmos e exemplos para praticar.</p>
               </div>
               <a class="study-link" href="#estudo-maior">Abrir estudo</a>
               <span class="study-state">Disponível</span>
@@ -119,11 +123,13 @@
         aria-labelledby="study-title"
       >
       <div class="in">
-        <p class="eyebrow">Treino de improviso na guitarra</p>
-        <h2 id="study-title">As cinco formas, sem sair da região.</h2>
+        <p class="eyebrow">
+          Treino de improviso <span data-inst="locucao">na guitarra</span>
+        </p>
+        <h2 id="study-title">Escala maior: cinco formas, sem sair da região.</h2>
 
         <p>
-          Treine improviso na guitarra em qualquer tom. Escolha a base e o
+          Treine improviso <span data-inst="locucao">na guitarra</span> em qualquer tom. Escolha a base e o
           ritmo, e o braço mostra a escala certa a cada acorde, sem tirar a mão
           da região.
         </p>
@@ -766,6 +772,68 @@
               </button>
             </div>
             <div class="harmonia-acordes" id="harmonia-acordes"></div>
+          </div>
+        </section>
+        <section
+          class="band harmonia-montador"
+          id="harmonia-montador"
+          aria-labelledby="harmonia-montador-titulo"
+        >
+          <div class="in">
+            <h2 id="harmonia-montador-titulo">Monte sua progressão</h2>
+            <p>
+              Escolha os graus na ordem que quiser (até 16). Cada acorde dura um
+              compasso e usa o tom e o tipo de acorde selecionados acima.
+            </p>
+            <p class="harmonia-rotulo">Progressões prontas</p>
+            <div
+              class="harmonia-botoes"
+              id="harmonia-progressao-prontas"
+              role="group"
+              aria-label="Progressões prontas"
+            ></div>
+            <p class="harmonia-rotulo">Adicionar acorde</p>
+            <div
+              class="harmonia-botoes harmonia-add"
+              id="harmonia-progressao-add"
+              role="group"
+              aria-label="Adicionar acorde à progressão"
+            ></div>
+            <p class="harmonia-rotulo">Sua progressão</p>
+            <p id="harmonia-progressao-vazia" hidden>
+              Nenhum acorde ainda. Adicione graus acima.
+            </p>
+            <ol
+              class="harmonia-lista"
+              id="harmonia-progressao-lista"
+              aria-live="polite"
+            ></ol>
+            <div id="harmonia-guias" hidden>
+              <p class="harmonia-rotulo">Condução das notas-guia</p>
+              <p id="harmonia-guias-nota"></p>
+              <ul class="harmonia-guias" id="harmonia-guias-lista" aria-live="polite"></ul>
+            </div>
+            <div class="harmonia-controles">
+              <label for="harmonia-progressao-bpm">
+                <span>
+                  Andamento:
+                  <output id="harmonia-progressao-bpm-valor">80</output> BPM
+                </span>
+                <input
+                  id="harmonia-progressao-bpm"
+                  type="range"
+                  min="40"
+                  max="160"
+                  value="80"
+                />
+              </label>
+              <button type="button" id="harmonia-progressao-ouvir">
+                Ouvir progressão
+              </button>
+              <button type="button" id="harmonia-progressao-limpar">
+                Limpar
+              </button>
+            </div>
           </div>
         </section>
         <section class="band harmonia-explicacao">

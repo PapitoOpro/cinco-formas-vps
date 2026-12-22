@@ -19,6 +19,11 @@ import { B, build } from "./bases.js";
 import {
   campoHarmonico,
   aplicacaoPentatonicaII_V_I,
+  montarProgressao,
+  notasGuia,
+  conducaoDeVozes,
+  PROGRESSAO_MAX,
+  PROGRESSOES_PRONTAS,
 } from "./harmonia.js";
 import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
@@ -26,6 +31,11 @@ import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
 import { formasNaRegiao, diagrama, regiao } from "./acordes.js";
 import { exemplo } from "./exemplos.js";
+import {
+  INSTRUMENTOS,
+  escolherInstrumento,
+  instrumento,
+} from "./instrumentos.js";
 import { ac, vol, audio, tone, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
@@ -95,7 +105,7 @@ function draw() {
     b.textContent = n + (f === "n" ? "m" : "");
     b.setAttribute("aria-pressed", k === ton);
     b.classList.toggle("pendente", !!tocando() && tocando().want === k);
-    b.setAttribute("aria-label", pt(n) + (f === "n" ? " menor" : " maior"));
+    b.setAttribute("aria-label", `${b.textContent}, ${pt(n)}${f === "n" ? " menor" : " maior"}`);
   });
   const d = p - S.casa;
   $("pos").textContent =
@@ -559,7 +569,7 @@ function drawHarmonia() {
   if (!$("harmonia-tons").children.length)
     $("harmonia-tons").innerHTML = KM.map((_, key) => {
       const name = nome(key, "M");
-      return `<button type="button" data-tom="${key}" aria-label="Tom ${pt(name)} maior">${name}</button>`;
+      return `<button type="button" data-tom="${key}" aria-label="${name}, ${pt(name)} maior">${name}</button>`;
     }).join("");
   [...$("harmonia-tons").querySelectorAll("[data-tom]")].forEach((b) =>
     b.setAttribute("aria-pressed", +b.dataset.tom === harmoniaKey),
@@ -588,6 +598,7 @@ function drawHarmonia() {
       </article>`;
     })
     .join("");
+  drawProgressao();
 }
 function ouvirAcordes(acordes) {
   stop();
@@ -618,10 +629,126 @@ $("harmonia-acordes").onclick = (e) => {
   const acorde = campoHarmonico(harmoniaKey, harmoniaFormato)[+b.dataset.harmonia];
   if (acorde) ouvirAcordes([acorde]);
 };
+let harmoniaGraus = [1, 4, 5, 1];
+function drawProgressao() {
+  const campo = campoHarmonico(harmoniaKey, harmoniaFormato);
+  $("harmonia-progressao-add").innerHTML = campo
+    .map(
+      (a, i) =>
+        `<button type="button" data-add="${i + 1}" aria-label="Adicionar ${a.simbolo} (${a.romano})">${a.romano}<small>${a.simbolo}</small></button>`,
+    )
+    .join("");
+  $("harmonia-progressao-add").querySelectorAll("button").forEach((b) => {
+    b.disabled = harmoniaGraus.length >= PROGRESSAO_MAX;
+  });
+  $("harmonia-progressao-prontas").innerHTML = PROGRESSOES_PRONTAS.map(
+    (p, i) => `<button type="button" data-pronta="${i}">${p.nome}</button>`,
+  ).join("");
+  const acordes = harmoniaGraus.length
+    ? montarProgressao(harmoniaKey, harmoniaFormato, harmoniaGraus)
+    : [];
+  $("harmonia-progressao-lista").innerHTML = acordes
+    .map(
+      (a, i) =>
+        `<li><span>${a.romano}</span><b>${a.simbolo}</b><button type="button" data-remover="${i}" aria-label="Remover ${a.simbolo}, posição ${i + 1}">×</button></li>`,
+    )
+    .join("");
+  $("harmonia-progressao-vazia").hidden = acordes.length > 0;
+  const trocas = conducaoDeVozes(acordes);
+  $("harmonia-guias").hidden = !trocas.length;
+  $("harmonia-guias-lista").innerHTML = trocas
+    .map(
+      (t) => `<li><b>${t.de} → ${t.para}</b><ul>${t.vozes
+        .map(
+          (v) =>
+            `<li class="voz-${v.tipo.replace(" ", "-")}">${pt(v.de)} (${v.deRotulo}) → ${pt(v.para)} (${v.paraRotulo}): ${v.tipo === "nota comum" ? "nota comum" : `${v.tipo} ${v.semitons < 0 ? "descendo" : "subindo"}`}</li>`,
+        )
+        .join("")}</ul></li>`,
+    )
+    .join("");
+  $("harmonia-guias-nota").textContent = harmoniaFormato === "setimas"
+    ? "Notas-guia: 3ª e 7ª de cada acorde."
+    : "Notas-guia: 3ª e 5ª. Com sétima você vê a 3ª e a 7ª, que definem o som do acorde.";
+  $("harmonia-progressao-ouvir").disabled = !acordes.length;
+  $("harmonia-progressao-limpar").disabled = !acordes.length;
+}
+$("harmonia-progressao-add").onclick = (e) => {
+  const b = e.target.closest("[data-add]");
+  if (!b || harmoniaGraus.length >= PROGRESSAO_MAX) return;
+  harmoniaGraus.push(+b.dataset.add);
+  drawProgressao();
+  $("harmonia-progressao-add").querySelector(`[data-add="${b.dataset.add}"]`)?.focus();
+};
+$("harmonia-progressao-prontas").onclick = (e) => {
+  const b = e.target.closest("[data-pronta]");
+  if (!b) return;
+  harmoniaGraus = [...PROGRESSOES_PRONTAS[+b.dataset.pronta].graus];
+  drawProgressao();
+  $("harmonia-progressao-prontas").querySelector(`[data-pronta="${b.dataset.pronta}"]`)?.focus();
+};
+$("harmonia-progressao-lista").onclick = (e) => {
+  const b = e.target.closest("[data-remover]");
+  if (!b) return;
+  const posicao = +b.dataset.remover;
+  harmoniaGraus.splice(posicao, 1);
+  drawProgressao();
+  const botoes = $("harmonia-progressao-lista").querySelectorAll("[data-remover]");
+  (botoes[Math.min(posicao, botoes.length - 1)] ??
+    $("harmonia-progressao-add").querySelector("button"))?.focus();
+};
+$("harmonia-progressao-limpar").onclick = () => {
+  harmoniaGraus = [];
+  drawProgressao();
+  $("harmonia-progressao-add").querySelector("button")?.focus();
+};
+$("harmonia-progressao-bpm").oninput = (e) => {
+  $("harmonia-progressao-bpm-valor").textContent = e.target.value;
+};
+$("harmonia-progressao-ouvir").onclick = () => {
+  if (!harmoniaGraus.length) return;
+  const acordes = montarProgressao(harmoniaKey, harmoniaFormato, harmoniaGraus);
+  const beat = 60 / +$("harmonia-progressao-bpm").value;
+  stop();
+  audio(S);
+  const inicio = ac.currentTime + 0.1;
+  acordes.forEach((acorde, i) => {
+    const t = inicio + i * 4 * beat;
+    acorde.notas.forEach((n) => tone(n.midi, t, 4 * beat * 0.95));
+    for (let b = 0; b < 4; b++) click(t + b * beat, b === 0 ? 1500 : 1000);
+  });
+};
 $("harmonia-exemplo").onclick = () => {
   const acordes = campoHarmonico(harmoniaKey, harmoniaFormato);
   ouvirAcordes([acordes[0], acordes[3], acordes[4], acordes[0]]);
 };
+// Instrumento: textos e rótulos seguem a escolha; trocar grava e recarrega (os módulos leem o instrumento na carga).
+(() => {
+  const inst = instrumento();
+  const select = $("instrumento-select");
+  select.innerHTML = Object.values(INSTRUMENTOS)
+    .map((i) => `<option value="${i.id}">${i.nome}</option>`)
+    .join("");
+  select.value = inst.id;
+  select.setAttribute("aria-label", "Instrumento");
+  select.onchange = () => {
+    escolherInstrumento(select.value);
+    location.reload();
+  };
+  document.querySelectorAll("[data-inst]").forEach((el) => {
+    el.textContent = inst[el.dataset.inst];
+  });
+  $("braco").setAttribute(
+    "aria-label",
+    `Braço ${inst.deInstrumento} com as notas da escala escolhida`,
+  );
+  // o desenho do herói apaga o <title> do SVG; o nome acessível vai direto no elemento
+  const hero = $("hero-braco");
+  hero.removeAttribute("aria-labelledby");
+  hero.setAttribute(
+    "aria-label",
+    `Notas da escala no braço ${inst.deInstrumento}, na região escolhida`,
+  );
+})();
 let currentView =
   location.hash === "#estudo-maior"
     ? "study"
@@ -654,6 +781,10 @@ function updateView() {
     }
     if (currentView === "harmony") drawHarmonia();
     const target = $(hash.slice(1));
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
     if (target)
       target.scrollIntoView({
         block: "start",

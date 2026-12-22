@@ -1,76 +1,11 @@
 // Teoria: formas, notas, graus e nomes. Sem DOM, testável no Node.
-const OPEN = [40, 45, 50, 55, 59, 64],
+import { instrumento } from "./instrumentos.js";
+const OPEN = instrumento().afinacao,
   md = (a, b = 12) => ((a % b) + b) % b;
-const F = [
-  {
-    c: 0,
-    o: 1,
-    d: 2,
-    s: [
-      [0, 1, 3],
-      [0, 1, 3],
-      [0, 2, 3],
-      [0, 2, 3],
-      [1, 3],
-      [0, 1, 3],
-    ],
-  },
-  {
-    c: 0,
-    o: 3,
-    d: 4,
-    s: [
-      [0, 2, 3],
-      [0, 2, 3],
-      [0, 2, 4],
-      [0, 2],
-      [0, 1, 3],
-      [0, 2, 3],
-    ],
-  },
-  {
-    c: 1,
-    o: 1,
-    d: 2,
-    s: [
-      [1, 3],
-      [0, 1, 3],
-      [0, 1, 3],
-      [0, 2, 3],
-      [1, 3, 4],
-      [1, 3],
-    ],
-  },
-  {
-    c: 1,
-    o: 3,
-    d: 4,
-    s: [
-      [0, 1, 3],
-      [0, 2, 3],
-      [0, 2, 3],
-      [0, 2],
-      [0, 1, 3],
-      [0, 1, 3],
-    ],
-  },
-  {
-    c: 2,
-    o: 1,
-    d: 2,
-    s: [
-      [1, 3, 4],
-      [1, 3],
-      [0, 1, 3],
-      [0, 1, 3],
-      [1, 3, 4],
-      [1, 3, 4],
-    ],
-  },
-];
+const F = instrumento().formas ?? [];
 const place = (maj, p0) => {
   for (const p of [p0, p0 - 1, p0 + 1])
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < F.length; i++)
       if (md(OPEN[F[i].c] + p + F[i].o - maj) === 0) return { i, p };
 };
 const placeForma = (i, maj, p0) => {
@@ -116,7 +51,7 @@ const notes = (i, p, key, mode) => {
         g++;
       }
       if (of > 4) {
-        if (s === 5) return;
+        if (s === OPEN.length - 1) return;
         of -= OPEN[s + 1] - OPEN[s];
         st = s + 1;
       }

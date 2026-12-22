@@ -85,6 +85,9 @@ button.go {
   background: var(--on);
   color: var(--inv);
 }
+[tabindex="-1"]:focus {
+  outline: none;
+}
 :focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 2px;
@@ -727,6 +730,17 @@ button[aria-pressed="true"] {
   font-weight: 800;
   letter-spacing: -0.04em;
 }
+.site-instrumento {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.site-instrumento select {
+  min-height: 44px;
+  min-width: 110px;
+}
 .site-nav-links {
   display: flex;
   align-items: center;
@@ -1140,6 +1154,85 @@ button[aria-pressed="true"] {
   border-color: #ff826e;
   color: #ff9a89;
 }
+.harmonia-montador > .in > p {
+  max-width: 68ch;
+  color: var(--soft);
+}
+.harmonia-rotulo {
+  margin: 20px 0 8px;
+  font-size: 13px;
+}
+.harmonia-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.harmonia-add button {
+  display: grid;
+  min-width: 64px;
+  min-height: 48px;
+  gap: 2px;
+}
+.harmonia-add small {
+  color: var(--soft);
+  font-size: 12px;
+}
+.harmonia-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.harmonia-lista li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid rgba(255, 176, 32, 0.45);
+}
+.harmonia-lista span {
+  color: var(--soft);
+  font-size: 12px;
+}
+.harmonia-lista li button {
+  min-width: 36px;
+  min-height: 36px;
+}
+.harmonia-guias,
+.harmonia-guias ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.harmonia-guias > li {
+  margin-bottom: 12px;
+}
+.harmonia-guias ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--ouro);
+}
+.harmonia-guias .voz-nota-comum {
+  color: var(--ouro);
+}
+.harmonia-guias .voz-semitom {
+  color: #a7ccff;
+}
+.harmonia-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin-top: 20px;
+}
+.harmonia-controles label {
+  display: grid;
+  gap: 6px;
+}
 .harmonia-explicacao {
   background: #120d0a;
 }
@@ -1209,7 +1302,14 @@ button[aria-pressed="true"] {
     padding: 10px 16px;
   }
   .site-brand {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .site-instrumento span {
+    display: none;
+  }
+  .site-instrumento select {
+    min-width: 0;
   }
   .site-nav-links {
     gap: 18px;

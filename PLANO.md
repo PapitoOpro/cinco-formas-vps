@@ -11,7 +11,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 ### Implementado
 
 - Página inicial com acesso separado aos estudos de escala maior, pentatônica e harmonia.
-- Estudo da escala maior com cinco formas na mesma região do braço.
+- Estudo da **escala maior**, organizado no modelo de cinco formas na mesma região do braço.
 - Pentatônicas maior e menor nas cinco formas.
 - Exercício “vai três, volta um”, com seleção de forma, grau inicial, andamento e áudio.
 - Aplicação pentatônica em II–V–I nos 12 tons: dórico sobre ii, dominante alterado sobre V e lídio sobre I.
@@ -25,7 +25,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 
 ### Verificação técnica atual
 
-- `npm.cmd test`: 19 testes passam.
+- `npm.cmd test`: 34 testes passam.
 - `node tools/versionar.mjs`: gera `.build/public` com os endereços versionados.
 - `npm.cmd run dev`: inicia o servidor local em `http://localhost:8080`.
 
@@ -43,26 +43,27 @@ Os testes e verificações no navegador não substituem a validação final em c
 
 ### 2. Aprofundar harmonia e aplicação
 
-- [ ] Criar exercícios que levem o campo harmônico para progressões tocáveis.
-- [ ] Permitir montar progressões próprias e escolher como praticá-las.
-- [ ] Evoluir a visualização de vozes e notas-guia entre acordes.
+- [x] Criar exercícios que levem o campo harmônico para progressões tocáveis.
+- [x] Permitir montar progressões próprias (até 16 acordes), com progressões prontas e andamento.
+- [x] Evoluir a visualização de vozes e notas-guia entre acordes (lista textual na progressão; falta mostrar no braço).
 
 ### 3. Preparar o projeto para outros instrumentos
 
-- [ ] Separar afinação, número de cordas e regiões do braço em configurações de instrumento.
-- [ ] Depois, adaptar os estudos para violão, baixo e outros instrumentos, sem duplicar a lógica musical.
-- [ ] Considerar suporte para canhotos.
+- [x] Separar afinação, número de cordas e regiões do braço em configurações de instrumento: `instrumentos.js` guarda afinação, rótulos, casas, as cinco formas e os moldes de acorde; o desenho do braço, os diagramas e as formas de acorde se ajustam ao número de cordas (testado com um baixo de 4 cordas).
+- [x] Violão cadastrado e escolha de instrumento no menu (a escolha fica guardada e recarrega a página; hoje o violão usa as mesmas formas e moldes da guitarra).
+- [ ] Baixo e outros instrumentos: definir as formas de escala e os moldes de acorde de cada um.
 
 ### 4. Validar e publicar com segurança
 
 - [ ] Testar áudio, layout, instalação e uso offline em celulares Android e iPhone.
-- [ ] Conferir navegação por teclado, foco visível, contraste e funcionamento com movimento reduzido.
+- [x] Conferir navegação por teclado, foco visível, contraste e funcionamento com movimento reduzido (auditoria de código e navegador; falta testar com leitor de tela real).
 - [ ] Recolher feedback de pessoas que testarem o site; usar os relatos para priorização, não como condição para continuar desenvolvendo.
 - [ ] Repetir `npm.cmd test` e `node tools/versionar.mjs` antes de preparar uma publicação.
 - [ ] Conferir o cache do service worker e os arquivos gerados antes do deploy.
 
 ## Ideias para depois
 
+- Engavetado: suporte para canhotos (sem necessidade por ora).
 - Entrada de cifras e criação de bases personalizadas.
 - Treinos compartilháveis por link, com etapas e andamento progressivo.
 - Melhorias de timbres, condução de vozes e variações de ritmo.
