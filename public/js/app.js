@@ -4,7 +4,7 @@ import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
 import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
-import { formasNaRegiao, diagrama } from "./acordes.js";
+import { formasNaRegiao, diagrama, regiao } from "./acordes.js";
 import { exemplo } from "./exemplos.js";
 import { ac, vol, audio, tone, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
@@ -23,12 +23,11 @@ $("ritmo").innerHTML = R.map(
 let seqHtml = "";
 // Formas do acorde atual dentro da região em que a escala está sendo tocada.
 let vozesHtml = "";
-function vozes(ac, ns) {
+let sel = null; // acorde escolhido na barra; null = o painel acompanha a base
+function vozes(ac) {
   let h = "";
-  if (S.acordes && ac && ns.length) {
-    const fs = ns.map((n) => n.f),
-      lo = Math.min(...fs),
-      hi = Math.max(...fs),
+  if (S.acordes && ac) {
+    const { lo, hi } = regiao(S.casa, ac.k, ac.m),
       lista = formasNaRegiao(ac.r, ac.q, lo, hi).slice(0, 6);
     h = `<p class="vozes-t"><b>${ac.n}</b> nas casas ${lo} a ${hi}</p><div class="vozes-g">${lista.map((f) => `<figure>${diagrama(f)}</figure>`).join("")}</div>`;
   }
@@ -53,14 +52,21 @@ function draw() {
   $("pos").textContent =
     `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${MN[v.mode]}, forma ${i + 1}, ${d ? (d < 0 ? "uma casa para trás" : "uma casa para a frente") : "sem mover a mão"}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
   const ch = c ? tocando().ch : build(S.base, S.key),
-    hx = ch.map((a) => `<span>${a.n}</span>`).join("");
+    hx = ch
+      .map(
+        (a, j) =>
+          `<button type="button" class="ac" data-j="${j}">${a.n}</button>`,
+      )
+      .join("");
   if (hx !== seqHtml) $("seq").innerHTML = seqHtml = hx;
-  vozes(c || ch[0], cur);
+  if (sel != null && sel >= ch.length) sel = null;
+  vozes(sel != null ? ch[sel] : c || ch[0]);
   $("acordes").setAttribute("aria-pressed", S.acordes);
   $("acordes").textContent = S.acordes ? "Ocultar acordes" : "Mostrar acordes";
-  [...$("seq").children].forEach((e, j) =>
-    e.classList.toggle("on", !!c && j === tocando().bar),
-  );
+  [...$("seq").children].forEach((e, j) => {
+    e.classList.toggle("on", !!c && j === tocando().bar);
+    e.setAttribute("aria-pressed", sel === j);
+  });
   for (const k in D) if ($(k)) $(k).value = S[k];
   $("casav").textContent = S.casa;
   $("bpmv").textContent = S.bpm;
@@ -141,6 +147,7 @@ const on = (id, f, ev = "onchange") =>
     save();
   });
 on("base", (v) => {
+  sel = null;
   S.base = +v;
   S.mode = B[S.base].f;
   if (tocando()) tocando().novo = 1;
@@ -154,6 +161,7 @@ on("modo", (v) => {
   const f = v === "M" ? "M" : "n";
   if (B[S.base].f !== f) {
     S.base = B.findIndex((b) => b.f === f);
+    sel = null;
     if (tocando()) tocando().novo = 1;
   }
   draw();
@@ -243,6 +251,24 @@ $("men").innerHTML = [
   )
   .join("");
 // botões ligados antes da inicialização: um estado salvo estranho não os desliga
+$("seq").onclick = (e) => {
+  const b = e.target.closest(".ac");
+  if (!b) return;
+  const j = +b.dataset.j;
+  sel = sel === j ? null : j;
+  if (sel != null && !S.acordes) {
+    S.acordes = true;
+    save();
+  }
+  draw();
+  if (sel != null)
+    $("vozes").scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+};
 $("acordes").onclick = () => {
   S.acordes = !S.acordes;
   draw();

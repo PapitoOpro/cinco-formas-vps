@@ -269,7 +269,7 @@ button[aria-pressed="true"] {
   gap: 8px;
   margin: 12px 0 6px;
 }
-.seq span {
+.seq .ac {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   border-radius: 12px;
@@ -283,7 +283,7 @@ button[aria-pressed="true"] {
     box-shadow 0.25s,
     transform 0.25s;
 }
-.seq span.on {
+.seq .ac.on {
   background: linear-gradient(180deg, #ffc24d, #ff9f00);
   color: #1a120c;
   border-color: transparent;
@@ -342,7 +342,7 @@ button[aria-pressed="true"] {
   .tons {
     grid-template-columns: repeat(6, 1fr);
   }
-  .seq span {
+  .seq .ac {
     font-size: 15px;
   }
 }
@@ -666,4 +666,24 @@ button[aria-pressed="true"] {
     background: rgba(255, 176, 32, 0.5);
     border-color: var(--ouro);
   }
+}
+
+/* Acorde escolhido na barra: contorno dourado (o que toca fica preenchido) */
+.seq .ac {
+  min-height: 48px;
+  color: var(--on);
+  cursor: pointer;
+}
+.seq .ac[aria-pressed="true"] {
+  background: rgba(255, 176, 32, 0.12);
+  color: var(--ouro);
+  border-color: var(--ouro);
+  box-shadow: 0 0 0 1px var(--ouro);
+}
+.seq .ac.on[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffc24d, #ff9f00);
+  color: #1a120c;
+  box-shadow:
+    0 0 0 2px #fff3dc,
+    0 10px 24px -8px rgba(255, 160, 0, 0.65);
 }
