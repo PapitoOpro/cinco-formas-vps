@@ -253,6 +253,14 @@ $("acordes").onclick = () => {
   S.acordes = !S.acordes;
   draw();
   save();
+  // o painel abre abaixo do braço: leva a tela até ele, senão parece que nada aconteceu
+  if (S.acordes)
+    $("vozes").scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ex]");
