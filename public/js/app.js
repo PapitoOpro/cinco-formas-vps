@@ -2,7 +2,8 @@ import { md, F, place, notes, KM, pt, MN, nome } from "./escala.js";
 import { B, build } from "./bases.js";
 import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
-import { board, paint } from "./braco.js";
+import { board, paint, PALCO } from "./braco.js";
+import { revelar } from "./movimento.js";
 import { ac, vol, audio, tone, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
@@ -193,6 +194,7 @@ const small = () =>
       n: 5,
       h: 200,
       lab: (q) => (q.of >= 4 ? 4 : q.of + 1),
+      pal: PALCO,
     }),
   );
 $("men").innerHTML = [
@@ -230,3 +232,4 @@ addEventListener("resize", () => {
   }
 });
 ligar(draw);
+revelar();

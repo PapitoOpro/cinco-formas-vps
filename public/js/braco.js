@@ -131,4 +131,4 @@ function paint(S, cur, pl, g) {
           : spell(v.key, v.mode, q.g),
   });
 }
-export { board, paint };
+export { board, paint, PALCO };

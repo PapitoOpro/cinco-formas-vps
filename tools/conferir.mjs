@@ -10,7 +10,11 @@ if (!bloco) {
   console.error("ERRO: não achei a lista A em public/sw.js");
   process.exit(1);
 }
-const todos = new Set([...bloco[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).filter((f) => f !== "./"));
+const todos = new Set(
+  [...bloco[1].matchAll(/'([^']+)'/g)]
+    .map((m) => m[1])
+    .filter((f) => f !== "./"),
+);
 
 const varre = (dir) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -18,7 +22,9 @@ const varre = (dir) => {
     if (e.isDirectory()) varre(p);
     else if (p.endsWith(".js") && !p.includes("vendor"))
       for (const m of readFileSync(p, "utf8").matchAll(/from\s+"(\.[^"]+)"/g))
-        todos.add(relative(pub, resolve(dirname(p), m[1])).replaceAll("\\", "/"));
+        todos.add(
+          relative(pub, resolve(dirname(p), m[1])).replaceAll("\\", "/"),
+        );
   }
 };
 varre(join(pub, "js"));

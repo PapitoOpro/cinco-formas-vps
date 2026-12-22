@@ -1,20 +1,15 @@
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#fff, #17120f);
-  --ink: light-dark(#21150f, #f4ebe0);
-  --soft: light-dark(#66544a, #bfae9f);
-  --mel: light-dark(#f0b43c, #4d3411);
-  --line: light-dark(#dccfc4, #43362d);
-  --red: light-dark(#c4231a, #ff7a66);
-  --wood: #2c1a14;
-  --on: light-dark(#21150f, #f4ebe0);
-  --inv: light-dark(#fff, #21150f);
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
+  --bg: #0d0a08;
+  --ink: #f6ecdf;
+  --soft: #c9b8a6;
+  --mel: #120d0a;
+  --line: rgba(255, 255, 255, 0.1);
+  --red: #ffb020;
+  --ouro: #ffb020;
+  --wood: #1a110c;
+  --on: #f6ecdf;
+  --inv: #1a120c;
 }
 * {
   box-sizing: border-box;
@@ -162,8 +157,8 @@ button.go {
   background-clip: text;
   color: transparent;
 }
-.hero button,
-.hero select {
+button,
+select {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.05);
   color: var(--on);
@@ -174,22 +169,22 @@ button.go {
     transform 0.15s,
     box-shadow 0.2s;
 }
-.hero button:hover,
-.hero select:hover {
+button:hover,
+select:hover {
   border-color: rgba(255, 176, 32, 0.6);
   background: rgba(255, 255, 255, 0.09);
 }
-.hero button:active {
+button:active {
   transform: scale(0.97);
 }
-.hero select {
+select {
   appearance: none;
   padding-right: 34px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffb020' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
 }
-.hero button[aria-pressed="true"] {
+button[aria-pressed="true"] {
   background: linear-gradient(180deg, #ffc24d, #ff9f00);
   color: #1a120c;
   border-color: transparent;
@@ -368,12 +363,13 @@ button.go {
   font-size: 15px;
 }
 .conta {
-  background: var(--wood);
+  background: linear-gradient(180deg, #1c120d, #120b08);
   color: #f7ecdf;
+  border-block: 1px solid rgba(255, 176, 32, 0.2);
 }
 .pl button {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: rgba(255, 176, 32, 0.55);
+  color: var(--ouro);
 }
 .conta ol {
   list-style: none;
@@ -386,11 +382,12 @@ button.go {
   display: grid;
   grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
   gap: 6px 24px;
-  border-top: 1px solid #6a4a3c;
+  border-top: 1px solid rgba(255, 176, 32, 0.25);
   padding-top: 14px;
 }
 .conta b {
   font-size: 19px;
+  color: var(--ouro);
 }
 .conta li span {
   font-size: 19px;
@@ -437,8 +434,15 @@ button.go {
   }
 }
 .mel {
-  background: var(--mel);
+  background:
+    radial-gradient(
+      800px 320px at 90% 0%,
+      rgba(255, 176, 32, 0.16),
+      transparent 60%
+    ),
+    var(--mel);
   color: var(--on);
+  border-block: 1px solid rgba(255, 176, 32, 0.2);
 }
 .mel ul {
   margin: 0;
@@ -469,8 +473,8 @@ button.go {
   color: var(--soft);
 }
 .men i.x {
-  color: #fff;
-  background: #c4231a;
+  color: #1a120c;
+  background: linear-gradient(180deg, #ffc24d, #ff9f00);
   border-radius: 6px;
   font-weight: 700;
   padding: 4px 0;
@@ -506,4 +510,67 @@ button.go {
 .apr em {
   font-style: normal;
   color: var(--red);
+}
+
+/* Tema de palco na página inteira */
+.band h2::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 4px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffc24d, #ff9a00);
+}
+.hero h2::before {
+  display: none;
+}
+.band h3 {
+  color: var(--ouro);
+}
+.formas > div,
+.mel .two > div {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+.formas svg {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.formas h3 {
+  margin-bottom: 10px;
+}
+.pl th {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+.pl tbody tr {
+  transition: background 0.2s;
+}
+.pl tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.pl td:first-child {
+  color: var(--ouro);
+}
+.apr div {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+.apr em {
+  color: var(--ouro);
+}
+.band p {
+  color: var(--soft);
+}
+.band p b,
+.band h1,
+.band h2 {
+  color: var(--ink);
+}
+.hero h1 {
+  color: transparent;
 }

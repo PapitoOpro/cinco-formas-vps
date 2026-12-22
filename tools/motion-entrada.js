@@ -1,1 +1,1 @@
-export { animate, stagger } from "motion";
+export { animate, stagger, inView } from "motion";

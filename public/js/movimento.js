@@ -1,5 +1,5 @@
 // Animações do topo (biblioteca Motion, empacotada em vendor/motion.js).
-import { animate, stagger } from "./vendor/motion.js";
+import { animate, stagger, inView } from "./vendor/motion.js";
 
 const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -76,4 +76,32 @@ function batida(n) {
   }
 }
 
-export { transicao, batida };
+// Seções abaixo do topo aparecem suavemente ao rolar.
+function revelar() {
+  if (calmo()) return;
+  document.querySelectorAll(".band:not(.hero) > .in").forEach((el) => {
+    el.style.opacity = 0;
+    inView(
+      el,
+      () => {
+        animate(
+          el,
+          { opacity: [0, 1], y: [28, 0] },
+          { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+        );
+        const itens = el.querySelectorAll(
+          ".formas > div, .two > div, .conta li",
+        );
+        if (itens.length)
+          animate(
+            itens,
+            { opacity: [0, 1], y: [18, 0] },
+            { duration: 0.55, delay: stagger(0.07), ease: "easeOut" },
+          );
+      },
+      { amount: 0.15 },
+    );
+  });
+}
+
+export { transicao, batida, revelar };
