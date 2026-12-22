@@ -1,7 +1,6 @@
 import { instrumento } from "./instrumentos.js";
 import { md, spell, DEG } from "./escala.js";
 import { transicao } from "./movimento.js";
-const ROTULOS = instrumento().rotulos;
 
 // Paleta clássica (formas pequenas, fundo claro) e paleta de palco (topo do app).
 const CLASSICA = {
@@ -51,14 +50,17 @@ function board(
     pal = CLASSICA,
     faixa = false,
     anima = false,
+    inst = instrumento(),
   },
 ) {
+  const rotulos = inst.rotulos,
+    N = rotulos.length;
   const w = svg.clientWidth || 600,
     H = h,
     x0 = 30,
     cw = (w - x0 - 6) / n,
-    sy = (H - 64) / 5,
-    y = (s) => 22 + (5 - s) * sy,
+    sy = (H - 64) / (N - 1),
+    y = (s) => 22 + (N - 1 - s) * sy,
     x = (f) => x0 + (f - lo + 0.5) * cw,
     r = Math.min(sy * 0.44, cw * 0.42, 17);
   svg.setAttribute("viewBox", `0 0 ${w} ${H}`);
@@ -72,19 +74,19 @@ function board(
     const a = Math.min(...ns.map((q) => q.f)),
       b = Math.max(...ns.map((q) => q.f));
     reg = { x: x(a) - cw / 2 + 2, w: (b - a + 1) * cw - 4 };
-    o += `<rect class="faixa" x="${reg.x}" y="10" width="${reg.w}" height="${5 * sy + 24}" rx="14" fill="rgba(255,176,32,.10)" stroke="rgba(255,176,32,.45)" stroke-width="1.5"/>`;
+    o += `<rect class="faixa" x="${reg.x}" y="10" width="${reg.w}" height="${(N - 1) * sy + 24}" rx="14" fill="rgba(255,176,32,.10)" stroke="rgba(255,176,32,.45)" stroke-width="1.5"/>`;
   }
   for (let i = 0; i <= n; i++)
-    o += `<rect x="${x0 + i * cw - 1.5}" y="16" width="3" height="${5 * sy + 12}" fill="${pal.traste}" opacity="${pal === PALCO ? 0.55 : 1}"/>`;
+    o += `<rect x="${x0 + i * cw - 1.5}" y="16" width="3" height="${(N - 1) * sy + 12}" fill="${pal.traste}" opacity="${pal === PALCO ? 0.55 : 1}"/>`;
   for (let f = lo; f < lo + n; f++) {
     if ([3, 5, 7, 9, 15].includes(f))
-      o += `<circle cx="${x(f)}" cy="${y(2.5)}" r="5" fill="${pal.marca}"/>`;
+      o += `<circle cx="${x(f)}" cy="${y((N - 1) / 2)}" r="5" fill="${pal.marca}"/>`;
     if (f === 12)
-      o += `<circle cx="${x(f)}" cy="${y(1.5)}" r="5" fill="${pal.marca}"/><circle cx="${x(f)}" cy="${y(3.5)}" r="5" fill="${pal.marca}"/>`;
+      o += `<circle cx="${x(f)}" cy="${y((N - 1) / 2 - 1)}" r="5" fill="${pal.marca}"/><circle cx="${x(f)}" cy="${y((N - 1) / 2 + 1)}" r="5" fill="${pal.marca}"/>`;
     o += `<text x="${x(f)}" y="${H - 7}" text-anchor="middle" fill="${pal.rotulo}" font-size="13">${f}</text>`;
   }
-  for (let s = 0; s < ROTULOS.length; s++)
-    o += `<line x1="${x0}" x2="${w}" y1="${y(s)}" y2="${y(s)}" stroke="${pal.corda}" stroke-width="${2.8 - s * 0.35}"/><text x="13" y="${y(s) + 5}" text-anchor="middle" fill="${pal.rotulo}" font-size="13">${ROTULOS[s]}</text>`;
+  for (let s = 0; s < N; s++)
+    o += `<line x1="${x0}" x2="${w}" y1="${y(s)}" y2="${y(s)}" stroke="${pal.corda}" stroke-width="${2.8 - s * (1.75 / (N - 1))}"/><text x="13" y="${y(s) + 5}" text-anchor="middle" fill="${pal.rotulo}" font-size="13">${rotulos[s]}</text>`;
   const notas = new Map();
   for (const q of ns) {
     const T = q.g === 0,

@@ -1,14 +1,11 @@
 // Formas de acorde móveis (raiz na 6ª ou na 5ª corda). Sem DOM, testável no Node.
 import { OPEN, md, place, notes } from "./escala.js";
+import { instrumento } from "./instrumentos.js";
+const N = OPEN.length;
 import { Q } from "./bases.js";
 
 // Deslocamento de casa em relação à raiz, da 6ª para a 1ª corda; null = abafada.
-const MOLDES = {
-  maj7: { 0: [0, null, 1, 1, 0, null], 1: [null, 0, 2, 1, 2, null] },
-  m7: { 0: [0, null, 0, 0, 0, null], 1: [null, 0, 2, 0, 1, null] },
-  7: { 0: [0, null, 0, 1, 0, null], 1: [null, 0, -1, 0, -2, null] },
-  "m7♭5": { 0: [0, null, 0, 0, -1, null], 1: [null, 0, 1, 0, 1, null] },
-};
+const MOLDES = instrumento().moldesAcorde ?? {};
 
 // Escolhe o molde e a oitava mais perto da casa da mão. Devolve
 // { cordas: [casa|null ×6], raiz: índice da corda da raiz } ou null.
@@ -42,7 +39,7 @@ export function regiao(casa, key, mode) {
 export function formasNaRegiao(r, q, lo, hi) {
   const tons = Q[q].map((x) => md(r + x)),
     out = [];
-  for (let s = 0; s <= 2; s++) {
+  for (let s = 0; s <= N - 4; s++) {
     const cand = [0, 1, 2, 3].map((k) => {
       const l = [];
       for (let f = Math.max(lo, 0); f <= hi; f++)
@@ -53,7 +50,7 @@ export function formasNaRegiao(r, q, lo, hi) {
       if (k === 4) {
         const pcs = acc.map((f, j) => md(OPEN[s + j] + f));
         if (new Set(pcs).size === 4) {
-          const cordas = [null, null, null, null, null, null];
+          const cordas = Array(N).fill(null);
           acc.forEach((f, j) => (cordas[s + j] = f));
           out.push({ cordas, r, baixoRaiz: pcs[0] === md(r), s });
         }
@@ -89,13 +86,13 @@ const ehRaiz = (fm, i, c) =>
 export function diagrama(fm) {
   const usadas = fm.cordas.filter((c) => c !== null && c > 0),
     ini = usadas.length && Math.min(...usadas) > 1 ? Math.min(...usadas) : 1,
-    X = (i) => 12 + i * 7.6, // 6ª corda à esquerda, 1ª à direita
+    X = (i) => 12 + (6 - N) * 3.8 + i * 7.6, // corda mais grave à esquerda, mais aguda à direita
     Y = (c) => 16 + (c - ini + 0.5) * 11;
   let o = "";
-  for (let i = 0; i < 6; i++)
+  for (let i = 0; i < N; i++)
     o += `<line x1="${X(i)}" x2="${X(i)}" y1="16" y2="71" stroke="rgba(255,255,255,.45)" stroke-width="1"/>`;
   for (let c = 0; c <= 5; c++)
-    o += `<line x1="${X(0)}" x2="${X(5)}" y1="${16 + c * 11}" y2="${16 + c * 11}" stroke="rgba(255,255,255,${c === 0 && ini === 1 ? 0.9 : 0.3})" stroke-width="${c === 0 && ini === 1 ? 2.4 : 1}"/>`;
+    o += `<line x1="${X(0)}" x2="${X(N - 1)}" y1="${16 + c * 11}" y2="${16 + c * 11}" stroke="rgba(255,255,255,${c === 0 && ini === 1 ? 0.9 : 0.3})" stroke-width="${c === 0 && ini === 1 ? 2.4 : 1}"/>`;
   if (ini > 1)
     o += `<text x="2" y="${Y(ini) + 3}" font-size="8" fill="#a89686">${ini}</text>`;
   fm.cordas.forEach((c, i) => {
