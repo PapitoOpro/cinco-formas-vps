@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Publica o Mão Firme na VPS (Docker, porta 8085 só em 127.0.0.1).
-# Uso: VPS=ubuntu@IP-DA-VPS ./deploy.sh
+# Uso: VPS=ubuntu@IP SSH_KEY=caminho/da/chave ./deploy.sh
 # Não toca em /home/ubuntu/consultorfin nem na porta 8000.
 set -euo pipefail
 
 : "${VPS:?defina VPS=usuario@host}"
 DEST="${DEST:-/opt/mao-firme}"
 PORTA=8085
+SSH_OPTS=${SSH_KEY:+-i "$SSH_KEY"}
 
 npm test --silent
 
-ssh "$VPS" "set -e
+ssh $SSH_OPTS "$VPS" "set -e
   if [ ! -d '$DEST' ] && ss -ltn | grep -q ':$PORTA '; then
     echo 'ERRO: porta $PORTA já está em uso por outro serviço' >&2; exit 1
   fi
@@ -18,9 +19,9 @@ ssh "$VPS" "set -e
 
 tar --exclude=node_modules --exclude=.git --exclude=tests --exclude='*.md' \
   -czf - public nginx.conf docker-compose.yml \
-  | ssh "$VPS" "tar -xzf - -C '$DEST'"
+  | ssh $SSH_OPTS "$VPS" "tar -xzf - -C '$DEST'"
 
-ssh "$VPS" "set -e
+ssh $SSH_OPTS "$VPS" "set -e
   cd '$DEST' && docker compose up -d
   sleep 2
   curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:$PORTA/
