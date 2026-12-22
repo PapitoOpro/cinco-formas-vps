@@ -1,15 +1,48 @@
-import { md, F, place, notes, KM, pt, MN, nome } from "./escala.js";
+import {
+  md,
+  F,
+  place,
+  placeForma,
+  notes,
+  PENTATONICA,
+  pentatonica,
+  posicoesDaNota,
+  sequenciaVaiTresVoltaUm,
+  KM,
+  pt,
+  MN,
+  nome,
+  spell,
+  DEG,
+} from "./escala.js";
 import { B, build } from "./bases.js";
+import {
+  campoHarmonico,
+  aplicacaoPentatonicaII_V_I,
+} from "./harmonia.js";
 import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
 import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
 import { formasNaRegiao, diagrama, regiao } from "./acordes.js";
 import { exemplo } from "./exemplos.js";
-import { ac, vol, audio, tone, later } from "./audio.js";
+import { ac, vol, audio, tone, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
 let cur = [];
+const HERO_PALETTE = {
+  fundo: "#211810",
+  traste: "#9f8c79",
+  marca: "rgba(255,255,255,.2)",
+  corda: "#efe4d6",
+  rotulo: "#c9b8a6",
+  nota: "#f6ecdf",
+  notaTxt: "#21150f",
+  tonica: "#ffb020",
+  tonicaTxt: "#21150f",
+  anel: "#35e0c4",
+  brilho: "#ffcf70",
+};
 const pintar = (g) => paint(S, cur, tocando(), g);
 $("tons").innerHTML = KM.map((_, k) => `<button data-k="${k}"></button>`).join(
   "",
@@ -41,6 +74,22 @@ function draw() {
     { i, p } = place(maj, S.casa),
     f = B[S.base].f;
   cur = notes(i, p, v.key, v.mode);
+  board($("hero-braco"), {
+    ns: cur,
+    lo: S.casa - 1,
+    n: 7,
+    h: 250,
+    pal: HERO_PALETTE,
+    faixa: true,
+    lab: (q) =>
+      S.rot === "d"
+        ? q.of >= 4
+          ? 4
+          : q.of + 1
+        : S.rot === "g"
+          ? DEG[v.mode === "M" ? "M" : "x"][q.g]
+          : spell(v.key, v.mode, q.g),
+  });
   [...$("tons").children].forEach((b, k) => {
     const n = nome(k, f);
     b.textContent = n + (f === "n" ? "m" : "");
@@ -237,6 +286,384 @@ const small = () =>
       pal: PALCO,
     }),
   );
+let pentaMode = "M";
+$("penta-formas").innerHTML = EX.map(
+  (_, i) =>
+    `<div class="penta-card">
+      <h3 id="penta-title-${i}"></h3>
+      <svg id="penta-f${i}" role="img"></svg>
+      <button type="button" class="penta-listen" data-penta="${i}">Ouvir forma</button>
+    </div>`,
+).join("");
+function drawPentatonicas() {
+  const menor = pentaMode === "n";
+  const graus = menor ? ["1", "♭3", "4", "5", "♭7"] : ["1", "2", "3", "5", "6"];
+  const grauSelect = $("penta-exercicio-grau");
+  const grauAtual = Number(grauSelect.value || 0);
+  grauSelect.innerHTML = graus
+    .map((grau, i) => `<option value="${i}">${grau}</option>`)
+    .join("");
+  grauSelect.value = String(grauAtual < graus.length ? grauAtual : 0);
+  $("penta-graus").textContent = `Graus da escala: ${menor ? "1 · ♭3 · 4 · 5 · ♭7" : "1 · 2 · 3 · 5 · 6"}`;
+  [...$("penta-tipo").querySelectorAll("[data-modo]")].forEach((b) =>
+    b.setAttribute("aria-pressed", b.dataset.modo === pentaMode),
+  );
+  EX.forEach(([key], i) => {
+    const tonica = md(key - (menor ? 3 : 0));
+    const tipo = menor ? "menor" : "maior";
+    const nomeEscala = `${pt(nome(tonica, pentaMode))} ${tipo}`;
+    $("penta-title-" + i).textContent = `Forma ${i + 1}: ${nomeEscala}`;
+    const svg = $("penta-f" + i);
+    svg.setAttribute("aria-label", `Forma ${i + 1}, ${nomeEscala}`);
+    board(svg, {
+      ns: pentatonica(notes(i, 6, tonica, pentaMode), pentaMode),
+      lo: 6,
+      n: 5,
+      h: 200,
+      lab: (q) => (q.of >= 4 ? 4 : q.of + 1),
+      pal: PALCO,
+    });
+    const listen = $("penta-formas").querySelector(`[data-penta="${i}"]`);
+    listen.setAttribute("aria-label", `Ouvir forma ${i + 1}, ${nomeEscala}`);
+  });
+}
+$("penta-tipo").onclick = (e) => {
+  const b = e.target.closest("[data-modo]");
+  if (!b || b.dataset.modo === pentaMode) return;
+  pentaMode = b.dataset.modo;
+  drawPentatonicas();
+};
+$("penta-formas").onclick = (e) => {
+  const b = e.target.closest("[data-penta]");
+  if (!b) return;
+  const i = +b.dataset.penta;
+  const tonica = md(EX[i][0] - (pentaMode === "n" ? 3 : 0));
+  const ns = pentatonica(notes(i, 6, tonica, pentaMode), pentaMode);
+  stop();
+  audio(S);
+  const seq = [...ns, ...ns.slice(0, -1).reverse()];
+  const t0 = ac.currentTime + 0.1;
+  const step = 30 / S.bpm;
+  seq.forEach((q, j) => tone(q.m, t0 + j * step, step * 1.3));
+};
+$("penta-exercicio-bpm").oninput = (e) => {
+  $("penta-exercicio-bpm-valor").textContent = e.target.value;
+};
+$("penta-exercicio-tocar").onclick = () => {
+  const i = +$("penta-exercicio-forma").value;
+  const tonica = md(EX[i][0] - (pentaMode === "n" ? 3 : 0));
+  const ns = pentatonica(
+    notes(i, 6, tonica, pentaMode),
+    pentaMode,
+  );
+  const grau = PENTATONICA[pentaMode][+$("penta-exercicio-grau").value];
+  const inicio = ns.findIndex((nota) => md(nota.g) === grau);
+  if (inicio < 0) {
+    $("penta-exercicio-status").textContent =
+      "Este grau não aparece na forma escolhida. Selecione outra forma ou grau.";
+    return;
+  }
+  $("penta-exercicio-status").textContent = "";
+  const sequencia = sequenciaVaiTresVoltaUm(ns, inicio);
+  const step = 60 / (+$("penta-exercicio-bpm").value * 4);
+  stop();
+  audio(S);
+  const t0 = ac.currentTime + 0.1;
+  sequencia.forEach((q, j) => {
+    const t = t0 + j * step;
+    tone(q.m, t, step * 0.9);
+    if (j % 4 === 0) click(t, j === 0 ? 1500 : 1000);
+  });
+};
+let harmoniaKey = 0;
+let harmoniaFormato = "triades";
+let pentaAplicacaoTom = 0;
+let pentaAplicacaoCasa = 8;
+let pentaAplicacaoForma = "auto";
+let pentaAplicacaoFrase = "a";
+let pentaAplicacaoRitmo = "semínimas";
+const RITMOS_FRASE = {
+  "semínimas": { tempos: [0, 1, 2, 3], duracao: 0.88 },
+  "colcheias": { tempos: [0, 0.5, 2, 2.5], duracao: 0.42 },
+  "sincopado": { tempos: [0, 1.5, 2, 3.5], duracao: 0.42 },
+};
+const fraseDoCaminho = (item) =>
+  pentaAplicacaoFrase === "b" ? item.fraseAlternativa : item.frase;
+function drawPentaAplicacao() {
+  const select = $("penta-aplicacao-tom");
+  if (!select.options.length)
+    select.innerHTML = KM.map(
+      (_, key) =>
+        `<option value="${key}">${pt(nome(key, "M"))}</option>`,
+    ).join("");
+  select.value = String(pentaAplicacaoTom);
+  $("penta-aplicacao-regiao").value = String(pentaAplicacaoCasa);
+  $("penta-aplicacao-forma-select").value = pentaAplicacaoForma;
+  $("penta-aplicacao-frase-select").value = pentaAplicacaoFrase;
+  $("penta-aplicacao-ritmo-select").value = pentaAplicacaoRitmo;
+  $("penta-aplicacao-titulo").textContent =
+    `II–V–I em ${pt(nome(pentaAplicacaoTom, "M"))} maior`;
+  const aplicacao = aplicacaoPentatonicaII_V_I(pentaAplicacaoTom);
+  $("penta-aplicacao-acordes").innerHTML = aplicacao
+    .map(
+      (item) => `<article class="penta-aplicacao-card">
+        <p class="penta-aplicacao-grau">${item.papel} · ${item.acorde.simbolo}${item.papel === "V" ? "alt" : ""}</p>
+        <h3>${item.escala}</h3>
+        <p><b>Cor sugerida:</b> ${item.cor}</p>
+        <p><b>Notas:</b> ${item.notas.map((nota) => nota.nome).join(" · ")}</p>
+        <p><b>Sobre o acorde:</b> ${item.formula.join(" · ")}</p>
+        <p><b>Frase ${pentaAplicacaoFrase.toUpperCase()}:</b> ${fraseDoCaminho(item).map((nota) => nota.nome).join(" · ")}</p>
+        <p><b>Nota-alvo:</b> ${item.frase.at(-1).nome} (${item.alvo})</p>
+        <button
+          type="button"
+          data-penta-frase="${item.papel}"
+          aria-label="Ouvir frase do ${item.papel} ${item.acorde.simbolo}${item.papel === "V" ? " alterado" : ""}"
+        >Ouvir frase deste acorde</button>
+        <details class="penta-aplicacao-forma">
+          <summary>Ver desenho na região selecionada</summary>
+          <svg id="penta-aplicacao-forma-${item.papel}" role="img"></svg>
+        </details>
+      </article>`,
+    )
+    .join("");
+  aplicacao.forEach((item) => {
+    const raizMaior =
+      item.modo === "M" ? item.tonica : md(item.tonica + 3);
+    const posicao =
+      pentaAplicacaoForma === "auto"
+        ? place(raizMaior, pentaAplicacaoCasa)
+        : placeForma(+pentaAplicacaoForma, raizMaior, pentaAplicacaoCasa);
+    if (!posicao)
+      throw new Error(`Sem desenho de pentatônica para ${item.escala}`);
+    const svg = $(`penta-aplicacao-forma-${item.papel}`);
+    const notaAlvo = item.frase.at(-1);
+    const alvoMidi = md(notaAlvo.midi);
+    const primeiraCasa = Math.max(0, posicao.p - 1);
+    const quantidadeCasas = 6;
+    const mapa = pentatonica(
+      notes(posicao.i, posicao.p, item.tonica, item.modo),
+      item.modo,
+    ).map((nota) => ({ ...nota, alvo: false }));
+    const posicoesAlvo = posicoesDaNota(
+      alvoMidi,
+      primeiraCasa,
+      quantidadeCasas,
+    );
+    if (!posicoesAlvo.length)
+      throw new Error(`Sem posição da nota-alvo ${notaAlvo.nome} no braço`);
+    posicoesAlvo.forEach((posicaoAlvo) => {
+      const nota = mapa.find(
+        (item) =>
+          item.s === posicaoAlvo.s && item.f === posicaoAlvo.f,
+      );
+      if (nota) {
+        nota.alvo = true;
+      } else {
+        mapa.push({
+          ...posicaoAlvo,
+          g: md(posicaoAlvo.m - item.tonica),
+          of: 0,
+          alvo: true,
+        });
+      }
+    });
+    mapa.sort((a, b) => a.m - b.m);
+    svg.setAttribute(
+      "aria-label",
+      `${item.escala}, forma ${posicao.i + 1}, casas ${primeiraCasa} a ${primeiraCasa + quantidadeCasas - 1}; A marca ${notaAlvo.nome}, a nota-alvo`,
+    );
+    const details = svg.closest("details");
+    details.querySelector("summary").textContent =
+      `Ver forma ${posicao.i + 1} · casas ${primeiraCasa}–${primeiraCasa + quantidadeCasas - 1}`;
+    details.addEventListener("toggle", () => {
+      if (!details.open || svg.dataset.drawn) return;
+      board(svg, {
+        ns: mapa,
+        lo: primeiraCasa,
+        n: quantidadeCasas,
+        h: 180,
+        lab: (q) => (q.alvo ? "A" : q.of >= 4 ? 4 : q.of + 1),
+        ring: [alvoMidi],
+        pal: PALCO,
+      });
+      svg.dataset.drawn = "true";
+    });
+  });
+}
+$("penta-aplicacao-tom").onchange = (e) => {
+  pentaAplicacaoTom = +e.target.value;
+  drawPentaAplicacao();
+};
+$("penta-aplicacao-regiao").onchange = (e) => {
+  pentaAplicacaoCasa = +e.target.value;
+  drawPentaAplicacao();
+};
+$("penta-aplicacao-forma-select").onchange = (e) => {
+  pentaAplicacaoForma = e.target.value;
+  drawPentaAplicacao();
+};
+$("penta-aplicacao-frase-select").onchange = (e) => {
+  pentaAplicacaoFrase = e.target.value;
+  drawPentaAplicacao();
+};
+$("penta-aplicacao-ritmo-select").onchange = (e) => {
+  pentaAplicacaoRitmo = e.target.value;
+};
+function tocarPentaAplicacao(frase = false, papel = null) {
+  const progressao = aplicacaoPentatonicaII_V_I(pentaAplicacaoTom);
+  const selecionado = papel
+    ? progressao.find((item) => item.papel === papel)
+    : null;
+  if (papel && !selecionado)
+    throw new RangeError(`Acorde inválido na aplicação: ${papel}`);
+  const aplicacao = selecionado ? [selecionado] : progressao;
+  const beat = 60 / +$("penta-exercicio-bpm").value;
+  const compasso = beat * 4;
+  const ritmo = RITMOS_FRASE[pentaAplicacaoRitmo];
+  stop();
+  audio(S);
+  const t0 = ac.currentTime + 0.1;
+  aplicacao.forEach((item, i) => {
+    const inicio = t0 + i * compasso;
+    const notasAcorde =
+      item.papel === "II"
+        ? item.acorde.notas
+        : item.acorde.notas.filter(
+            (nota) => md(nota.midi - item.acorde.notas[0].midi) !== 7,
+          );
+    notasAcorde.forEach((nota) =>
+      tone(nota.midi, inicio, compasso * 0.88),
+    );
+    const notas = frase ? fraseDoCaminho(item) : item.notas;
+    const tempos = frase ? ritmo.tempos : notas.map((_, j) => j / 2);
+    notas.forEach((nota, j) =>
+      tone(
+        nota.midi,
+        inicio + tempos[j] * beat,
+        beat * (frase ? ritmo.duracao : 0.42),
+      ),
+    );
+    for (let tempo = 0; tempo < 4; tempo++)
+      click(inicio + tempo * beat, tempo === 0 ? 1500 : 1000);
+  });
+}
+$("penta-aplicacao-ouvir").onclick = () => tocarPentaAplicacao();
+$("penta-aplicacao-frase").onclick = () => tocarPentaAplicacao(true);
+$("penta-aplicacao-acordes").onclick = (e) => {
+  const botao = e.target.closest("[data-penta-frase]");
+  if (botao) tocarPentaAplicacao(true, botao.dataset.pentaFrase);
+};
+function drawHarmonia() {
+  $("harmonia-tom").textContent =
+    `Campo harmônico de ${pt(nome(harmoniaKey, "M"))} maior`;
+  if (!$("harmonia-tons").children.length)
+    $("harmonia-tons").innerHTML = KM.map((_, key) => {
+      const name = nome(key, "M");
+      return `<button type="button" data-tom="${key}" aria-label="Tom ${pt(name)} maior">${name}</button>`;
+    }).join("");
+  [...$("harmonia-tons").querySelectorAll("[data-tom]")].forEach((b) =>
+    b.setAttribute("aria-pressed", +b.dataset.tom === harmoniaKey),
+  );
+  [...$("harmonia-formatos").querySelectorAll("[data-formato]")].forEach((b) =>
+    b.setAttribute("aria-pressed", b.dataset.formato === harmoniaFormato),
+  );
+  $("harmonia-acordes").innerHTML = campoHarmonico(
+    harmoniaKey,
+    harmoniaFormato,
+  )
+    .map((acorde, i) => {
+      const notas = acorde.notas.map((n) => pt(n.nome)).join(" · ");
+      const classe =
+        acorde.funcao === "Tônica"
+          ? "tonica"
+          : acorde.funcao === "Subdominante"
+            ? "subdominante"
+            : "dominante";
+      return `<article class="harmonia-card harmonia-${classe}">
+        <p class="harmonia-romano">${acorde.romano} · ${acorde.grau}º grau</p>
+        <button type="button" data-harmonia="${i}" aria-label="Ouvir ${acorde.simbolo}, notas ${notas}">${acorde.simbolo}</button>
+        <p class="harmonia-qualidade">${acorde.qualidade}</p>
+        <p class="harmonia-notas">${notas}</p>
+        <span class="harmonia-funcao">${acorde.funcao}</span>
+      </article>`;
+    })
+    .join("");
+}
+function ouvirAcordes(acordes) {
+  stop();
+  audio(S);
+  const inicio = ac.currentTime + 0.1;
+  const duracao = 0.78;
+  acordes.forEach((acorde, i) =>
+    acorde.notas.forEach((nota) =>
+      tone(nota.midi, inicio + i * 0.85, duracao),
+    ),
+  );
+}
+$("harmonia-tons").onclick = (e) => {
+  const b = e.target.closest("[data-tom]");
+  if (!b) return;
+  harmoniaKey = +b.dataset.tom;
+  drawHarmonia();
+};
+$("harmonia-formatos").onclick = (e) => {
+  const b = e.target.closest("[data-formato]");
+  if (!b || b.dataset.formato === harmoniaFormato) return;
+  harmoniaFormato = b.dataset.formato;
+  drawHarmonia();
+};
+$("harmonia-acordes").onclick = (e) => {
+  const b = e.target.closest("[data-harmonia]");
+  if (!b) return;
+  const acorde = campoHarmonico(harmoniaKey, harmoniaFormato)[+b.dataset.harmonia];
+  if (acorde) ouvirAcordes([acorde]);
+};
+$("harmonia-exemplo").onclick = () => {
+  const acordes = campoHarmonico(harmoniaKey, harmoniaFormato);
+  ouvirAcordes([acordes[0], acordes[3], acordes[4], acordes[0]]);
+};
+let currentView =
+  location.hash === "#estudo-maior"
+    ? "study"
+    : location.hash === "#estudo-pentatonica"
+      ? "penta"
+      : location.hash === "#estudo-harmonia"
+        ? "harmony"
+        : "home";
+function updateView() {
+  const hash = location.hash;
+  if (hash === "#estudo-maior") currentView = "study";
+  else if (hash === "#estudo-pentatonica") currentView = "penta";
+  else if (hash === "#estudo-harmonia") currentView = "harmony";
+  else if (hash === "" || hash === "#inicio" || hash === "#estudos")
+    currentView = "home";
+  const studying = currentView === "study";
+  $("home-view").hidden = currentView !== "home";
+  $("study-view").hidden = !studying;
+  $("pentatonic-view").hidden = currentView !== "penta";
+  $("harmony-view").hidden = currentView !== "harmony";
+  if (!hash) return;
+  requestAnimationFrame(() => {
+    if (studying) {
+      draw();
+      small();
+    }
+    if (currentView === "penta") {
+      drawPentatonicas();
+      drawPentaAplicacao();
+    }
+    if (currentView === "harmony") drawHarmonia();
+    const target = $(hash.slice(1));
+    if (target)
+      target.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+  });
+}
+addEventListener("hashchange", updateView);
 $("men").innerHTML = [
   ["Natural", "1 2 ♭3 4 5 ♭6 ♭7", []],
   ["Harmônica", "1 2 ♭3 4 5 ♭6 7", [6]],
@@ -306,6 +733,7 @@ const start = (d) => {
   S.mode = B[S.base].f === (S.mode === "M" ? "M" : "n") ? S.mode : B[S.base].f;
   draw();
   small();
+  updateView();
 };
 const hh = window.claude && window.claude.hot;
 if (hh && hh.snapshot) hh.snapshot(() => ({ S }));

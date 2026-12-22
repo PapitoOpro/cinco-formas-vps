@@ -1,32 +1,33 @@
-# Mão Firme: publicar na VPS
+# Estudo musical interativo
 
-Site estático: não tem banco de dados, senha nem back-end. Os exemplos usam
-`guitarra.seudominio.com.br`; troque pelo seu endereço.
+Aplicação web em português para aprender teoria musical, visualizar escalas e acordes no braço e praticar com áudio. O nome definitivo do projeto ainda está em aberto.
 
-## Opção A: com Docker
+## Estudos disponíveis
 
-1. Copie esta pasta para a VPS, por exemplo em `/opt/mao-firme`.
-2. Dentro dela, rode `docker compose up -d`.
-3. Teste na própria VPS: `curl -I http://127.0.0.1:8085` deve responder `200`.
-4. Aponte o seu proxy ou túnel (Nginx, Caddy, Traefik, Cloudflare Tunnel) para `http://127.0.0.1:8085`.
-   A porta só atende dentro da VPS. Se a 8085 estiver em uso, troque no `docker-compose.yml`.
-   Se o proxy também roda em Docker, coloque os dois na mesma rede e aponte para `mao-firme:80`.
+- **Escala maior:** cinco formas na mesma região do braço.
+- **Pentatônica:** formas maior e menor, exercício “vai três, volta um” e aplicação em II–V–I com dois caminhos de frase, três ritmos, notas-alvo e mapas em quatro regiões, com seleção das cinco formas.
+- **Harmonia:** campo harmônico maior em tríades e tétrades, com seleção de tom e reprodução.
 
-## Opção B: com o Nginx já instalado
+## Rodar localmente
 
-1. Copie a pasta `public` para `/var/www/mao-firme`.
-2. Crie um site usando o `nginx.conf` como base, trocando `server_name` e `root`.
-3. Rode `nginx -t` e depois `systemctl reload nginx`.
+Requer Node.js 20 ou mais recente.
 
-## Cloudflare
+```powershell
+npm.cmd test
+npm.cmd run dev
+```
 
-1. Crie o registro DNS do subdomínio, como você fez com os outros sistemas.
-2. Confira se nenhuma regra do Cloudflare Access cobre o subdomínio (uma regra `*.seudominio` cobriria).
-   Este site é público; os outros sistemas devem continuar protegidos.
-3. O endereço precisa abrir em HTTPS. Sem isso, instalar no celular e usar offline não funcionam.
+Abra `http://localhost:8080`. Para gerar a versão de publicação:
 
-## Depois de publicar
+```powershell
+node tools/versionar.mjs
+```
 
-- No celular, use "Adicionar à tela inicial" para instalar como aplicativo.
-- No iPhone com iOS 17 ou mais novo, o som sai mesmo no modo silencioso. Em versões anteriores, desligue o modo silencioso.
-- Para atualizar, troque os arquivos de `public`. O visitante recebe a versão nova ao recarregar.
+O resultado fica em `.build/public`. Para publicar na VPS, siga [PUBLICAR.md](./PUBLICAR.md).
+
+## Organização
+
+- `public/index.html` e `public/estilo.css`: interface.
+- `public/js/`: módulos de escalas, harmonia, áudio, exercícios e braço.
+- `tests/`: testes automatizados com `node --test`.
+- `PLANO.md`: funcionalidades concluídas, fase atual e próximos passos.
