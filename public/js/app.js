@@ -4,7 +4,7 @@ import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
 import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
-import { forma, diagrama } from "./acordes.js";
+import { formasNaRegiao, diagrama } from "./acordes.js";
 import { exemplo } from "./exemplos.js";
 import { ac, vol, audio, tone, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
@@ -21,6 +21,19 @@ $("ritmo").innerHTML = R.map(
   (r, i) => `<option value="${i}">${r.n}</option>`,
 ).join("");
 let seqHtml = "";
+// Formas do acorde atual dentro da região em que a escala está sendo tocada.
+let vozesHtml = "";
+function vozes(ac, ns) {
+  let h = "";
+  if (S.acordes && ac && ns.length) {
+    const fs = ns.map((n) => n.f),
+      lo = Math.min(...fs),
+      hi = Math.max(...fs),
+      lista = formasNaRegiao(ac.r, ac.q, lo, hi).slice(0, 6);
+    h = `<p class="vozes-t"><b>${ac.n}</b> nas casas ${lo} a ${hi}</p><div class="vozes-g">${lista.map((f) => `<figure>${diagrama(f)}</figure>`).join("")}</div>`;
+  }
+  if (h !== vozesHtml) $("vozes").innerHTML = vozesHtml = h;
+}
 function draw() {
   const c = tocando() && tocando().on,
     ton = c ? tocando().show : S.key,
@@ -39,17 +52,9 @@ function draw() {
   $("pos").textContent =
     `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${MN[v.mode]}, forma ${i + 1}, ${d ? (d < 0 ? "uma casa para trás" : "uma casa para a frente") : "sem mover a mão"}`;
   const ch = c ? tocando().ch : build(S.base, S.key),
-    hx = ch
-      .map((a) =>
-        S.acordes
-          ? `<span><b>${a.n}</b>${diagrama(forma(a.r, a.q, S.casa))}</span>`
-          : `<span>${a.n}</span>`,
-      )
-      .join("");
-  if (hx !== seqHtml) {
-    $("seq").innerHTML = seqHtml = hx;
-    $("seq").classList.toggle("com-acordes", S.acordes);
-  }
+    hx = ch.map((a) => `<span>${a.n}</span>`).join("");
+  if (hx !== seqHtml) $("seq").innerHTML = seqHtml = hx;
+  vozes(c || ch[0], cur);
   $("acordes").setAttribute("aria-pressed", S.acordes);
   $("acordes").textContent = S.acordes ? "Ocultar acordes" : "Mostrar acordes";
   [...$("seq").children].forEach((e, j) =>

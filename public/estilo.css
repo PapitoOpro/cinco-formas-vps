@@ -576,32 +576,38 @@ button[aria-pressed="true"] {
 }
 
 /* Acordes nas caixinhas, botões de exemplo sonoro */
-.seq.com-acordes span {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 8px 4px 6px;
+.vozes:empty {
+  display: none;
 }
-.seq.com-acordes b {
+.vozes {
+  margin: 4px 0 8px;
+  padding: 14px 16px 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+.vozes-t {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.vozes-t b {
+  color: var(--ouro);
   font-size: 16px;
 }
+.vozes-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.vozes figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+}
 .cx {
-  width: min(100%, 56px);
+  width: min(100%, 92px);
   height: auto;
-}
-.seq span.on .cx line {
-  stroke: rgba(26, 18, 12, 0.55);
-}
-.seq span.on .cx .pt {
-  fill: #1a120c;
-}
-.seq span.on .cx .rz {
-  fill: #fff;
-  stroke: #1a120c;
-  stroke-width: 1;
-}
-.seq span.on .cx text {
-  fill: #1a120c;
 }
 .apr .ouvir-ex,
 .ex-menor button {

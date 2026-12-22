@@ -1,5 +1,6 @@
 // Formas de acorde móveis (raiz na 6ª ou na 5ª corda). Sem DOM, testável no Node.
-import { OPEN, md } from "./escala.js";
+import { OPEN, md, place, notes } from "./escala.js";
+import { Q } from "./bases.js";
 
 // Deslocamento de casa em relação à raiz, da 6ª para a 1ª corda; null = abafada.
 const MOLDES = {
@@ -28,9 +29,61 @@ export function forma(r, q, casa) {
   return melhor && { cordas: melhor.cordas, raiz: melhor.raiz };
 }
 
+// Casas que a escala ocupa na posição atual da mão (a faixa dourada do braço).
+export function regiao(casa, key, mode) {
+  const maj = mode === "M" ? key : md(key + 3),
+    { i, p } = place(maj, casa),
+    fs = notes(i, p, key, mode).map((n) => n.f);
+  return { lo: Math.min(...fs), hi: Math.max(...fs) };
+}
+
+// Todas as formas de 4 notas do acorde (uma por nota, em 4 cordas vizinhas) cujas
+// casas ficam dentro da região. Ordem: baixo na raiz primeiro, depois da mais grave.
+export function formasNaRegiao(r, q, lo, hi) {
+  const tons = Q[q].map((x) => md(r + x)),
+    out = [];
+  for (let s = 0; s <= 2; s++) {
+    const cand = [0, 1, 2, 3].map((k) => {
+      const l = [];
+      for (let f = Math.max(lo, 0); f <= hi; f++)
+        if (tons.includes(md(OPEN[s + k] + f))) l.push(f);
+      return l;
+    });
+    const rec = (k, acc) => {
+      if (k === 4) {
+        const pcs = acc.map((f, j) => md(OPEN[s + j] + f));
+        if (new Set(pcs).size === 4) {
+          const cordas = [null, null, null, null, null, null];
+          acc.forEach((f, j) => (cordas[s + j] = f));
+          out.push({ cordas, r, baixoRaiz: pcs[0] === md(r), s });
+        }
+        return;
+      }
+      for (const f of cand[k]) rec(k + 1, [...acc, f]);
+    };
+    rec(0, []);
+  }
+  return out.sort(
+    (a, b) =>
+      b.baixoRaiz - a.baixoRaiz ||
+      a.s - b.s ||
+      Math.min(...a.cordas.filter((x) => x !== null)) -
+        Math.min(...b.cordas.filter((x) => x !== null)),
+  );
+}
+
+// A forma que o acompanhamento toca: a primeira da região (ou a mais próxima da mão).
+export const formaDaRegiao = (r, q, casa, key, mode) => {
+  const { lo, hi } = regiao(casa, key, mode);
+  return formasNaRegiao(r, q, lo, hi)[0] || forma(r, q, casa);
+};
+
 // Notas MIDI da forma, da mais grave para a mais aguda.
 export const midis = (fm) =>
   fm.cordas.flatMap((c, i) => (c === null ? [] : [OPEN[i] + c]));
+
+const ehRaiz = (fm, i, c) =>
+  fm.r === undefined ? i === fm.raiz : md(OPEN[i] + c) === md(fm.r);
 
 // Desenho SVG da caixinha do acorde (cordas verticais, 5 casas).
 export function diagrama(fm) {
@@ -52,7 +105,7 @@ export function diagrama(fm) {
     else if (c === 0)
       o += `<circle cx="${x}" cy="8" r="2.6" fill="none" stroke="#a89686" stroke-width="1"/>`;
     else
-      o += `<circle cx="${x}" cy="${Y(c)}" r="3.6" class="${i === fm.raiz ? "rz" : "pt"}" fill="${i === fm.raiz ? "#ffb020" : "#fbf3e8"}"/>`;
+      o += `<circle cx="${x}" cy="${Y(c)}" r="3.6" class="${ehRaiz(fm, i, c) ? "rz" : "pt"}" fill="${ehRaiz(fm, i, c) ? "#ffb020" : "#fbf3e8"}"/>`;
   });
   return `<svg class="cx" viewBox="0 0 64 74" aria-hidden="true">${o}</svg>`;
 }
