@@ -25,7 +25,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 
 ### Verificação técnica atual
 
-- `npm.cmd test`: 12 testes passam.
+- `npm.cmd test`: 19 testes passam.
 - `node tools/versionar.mjs`: gera `.build/public` com os endereços versionados.
 - `npm.cmd run dev`: inicia o servidor local em `http://localhost:8080`.
 
