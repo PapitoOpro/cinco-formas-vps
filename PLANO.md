@@ -1,4 +1,4 @@
-# Plano de melhoria: Cinco formas, doze tons
+# Plano de melhoria: Mão Firme
 
 **Objetivo:** ser o melhor treino em português para improvisar sem tirar a mão da região. O app fica aberto e grátis; a receita vem do ebook com treinos guiados que abrem direto nele.
 

@@ -1,5 +1,5 @@
 services:
-  cinco-formas:
+  mao-firme:
     image: nginx:alpine
     restart: unless-stopped
     ports:
