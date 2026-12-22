@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Mão Firme</title>
+    <title>Estudo musical interativo</title>
     <meta
       name="description"
-      content="Treine improviso na guitarra em todos os tons, com bases, ritmos e braço interativo."
+      content="Aprenda teoria musical com o braço, o áudio e treinos interativos para guitarra e violão."
     />
     <meta name="theme-color" content="#0d0a08" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -16,10 +16,111 @@
     <link rel="stylesheet" href="estilo.css" />
   </head>
   <body>
-    <header class="band hero">
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <nav class="site-nav" aria-label="Navegação principal">
+      <div class="site-nav-in">
+        <a class="site-brand" href="#inicio">Estudo musical</a>
+        <div class="site-nav-links">
+          <a href="#estudos">Estudos</a>
+          <a href="#estudo-maior">Cinco formas</a>
+          <a href="#estudo-pentatonica">Pentatônica</a>
+          <a href="#estudo-harmonia">Harmonia</a>
+        </div>
+        <a class="site-nav-cta" href="#estudo-maior">Começar a estudar</a>
+      </div>
+    </nav>
+
+    <main id="conteudo">
+      <div id="home-view">
+      <section class="home-panel" id="inicio">
+        <div class="home-grid">
+          <div class="home-copy">
+            <p class="home-kicker">Guitarra e violão · teoria na prática</p>
+            <h1>Entenda a teoria. Encontre-a no braço.</h1>
+            <p class="home-intro">
+              Explore escalas, ouça como elas soam e pratique com ferramentas
+              interativas feitas para o instrumento.
+            </p>
+            <a class="home-cta" href="#estudo-maior">
+              Começar pelas cinco formas
+            </a>
+            <p class="home-caption">Sem login. No seu ritmo.</p>
+          </div>
+
+          <figure class="neck-card">
+            <svg
+              id="hero-braco"
+              class="hero-neck"
+              viewBox="0 0 640 330"
+              role="img"
+              aria-labelledby="neck-title neck-description"
+            >
+              <title id="neck-title">Notas distribuídas pelo braço da guitarra</title>
+              <desc id="neck-description">
+                Visualização das notas e da região da escala atualmente
+                selecionada no estudo.
+              </desc>
+            </svg>
+            <figcaption>Notas da escala, na região que você escolheu.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="study-directory" id="estudos" aria-labelledby="studies-title">
+        <div class="directory-in">
+          <div class="directory-heading">
+            <p class="home-kicker">Seu percurso</p>
+            <h2 id="studies-title">Estude, ouça, experimente.</h2>
+            <p>
+              Comece com um estudo guiado e avance para novas formas de
+              enxergar a música no instrumento.
+            </p>
+          </div>
+          <ol class="study-list">
+            <li class="study-row study-row-available">
+              <span class="study-number" aria-hidden="true">01</span>
+              <div class="study-copy">
+                <h3>Cinco formas da escala maior</h3>
+                <p>Braço interativo, bases, ritmos e exemplos para praticar.</p>
+              </div>
+              <a class="study-link" href="#estudo-maior">Abrir estudo</a>
+              <span class="study-state">Disponível</span>
+            </li>
+            <li class="study-row study-row-available">
+              <span class="study-number" aria-hidden="true">02</span>
+              <div class="study-copy">
+                <h3>Pentatônica</h3>
+                <p>
+                  Explore os desenhos, pratique deslocamentos e aplique sobre
+                  acordes.
+                </p>
+              </div>
+              <a class="study-link" href="#estudo-pentatonica">Abrir estudo</a>
+              <span class="study-state">Disponível</span>
+            </li>
+            <li class="study-row study-row-available">
+              <span class="study-number" aria-hidden="true">03</span>
+              <div class="study-copy">
+                <h3>Harmonia</h3>
+                <p>Monte o campo harmônico maior e ouça seus acordes.</p>
+              </div>
+              <a class="study-link" href="#estudo-harmonia">Abrir estudo</a>
+              <span class="study-state">Disponível</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      </div>
+      <div id="study-view" hidden>
+      <section
+        class="band hero study-module"
+        id="estudo-maior"
+        aria-labelledby="study-title"
+      >
       <div class="in">
         <p class="eyebrow">Treino de improviso na guitarra</p>
-        <h1>Mão Firme: improvise sem tirar a mão do lugar</h1>
+        <h2 id="study-title">As cinco formas, sem sair da região.</h2>
 
         <p>
           Treine improviso na guitarra em qualquer tom. Escolha a base e o
@@ -132,7 +233,7 @@
           próximo compasso. A barra de espaço liga e desliga.
         </p>
       </div>
-    </header>
+      </section>
 
     <section class="band">
       <div class="in">
@@ -420,6 +521,286 @@
         </div>
       </div>
     </section>
+      </div>
+      <div id="pentatonic-view" hidden>
+        <section
+          class="band hero study-module"
+          id="estudo-pentatonica"
+          aria-labelledby="pentatonic-title"
+        >
+          <div class="in">
+            <p class="eyebrow">Estudo de pentatônica</p>
+            <h2 id="pentatonic-title">Cinco desenhos, cinco notas.</h2>
+            <p>
+              Cada mapa mostra um desenho pentatônico; o título indica sua
+              tônica. Alterne entre maior e menor para comparar os sons. Os
+              números indicam os dedos; “Ouvir forma” toca as notas subindo e
+              descendo.
+            </p>
+            <div
+              class="penta-switch"
+              id="penta-tipo"
+              role="group"
+              aria-label="Tipo de escala pentatônica"
+            >
+              <button type="button" data-modo="M" aria-pressed="true">
+                Maior
+              </button>
+              <button type="button" data-modo="n" aria-pressed="false">
+                Menor
+              </button>
+            </div>
+            <p class="penta-graus" id="penta-graus" aria-live="polite"></p>
+            <div class="formas penta-formas" id="penta-formas"></div>
+          </div>
+        </section>
+        <section
+          class="band penta-pratica"
+          id="penta-pratica"
+          aria-labelledby="penta-pratica-title"
+        >
+          <div class="in">
+            <h2 id="penta-pratica-title">Desloque a sequência pelo desenho</h2>
+            <p>
+              A sequência toca três notas vizinhas e avança o início uma nota
+              por grupo: 1ª–2ª–3ª, depois 2ª–3ª–4ª, depois 3ª–4ª–5ª.
+            </p>
+            <ol class="penta-passos">
+              <li>
+                Escolha Maior ou Menor acima, depois a forma e o grau inicial.
+              </li>
+              <li>
+                Ajuste o andamento. Cada clique marca um tempo; a sequência
+                toca quatro notas iguais por clique.
+              </li>
+              <li>
+                Pressione “Ouvir sequência” e toque junto com palhetada
+                alternada. O áudio é uma referência; pratique no instrumento e
+                só aumente o andamento quando as notas saírem limpas.
+              </li>
+            </ol>
+            <div class="penta-exercicio-controles">
+              <label for="penta-exercicio-forma">
+                Forma para praticar
+                <select id="penta-exercicio-forma">
+                  <option value="0">Forma 1</option>
+                  <option value="1">Forma 2</option>
+                  <option value="2">Forma 3</option>
+                  <option value="3">Forma 4</option>
+                  <option value="4">Forma 5</option>
+                </select>
+              </label>
+              <label for="penta-exercicio-grau">
+                Grau inicial
+                <select id="penta-exercicio-grau"></select>
+              </label>
+              <label for="penta-exercicio-bpm">
+                <span>
+                  Andamento:
+                  <output id="penta-exercicio-bpm-valor">60</output>
+                  BPM
+                </span>
+                <input
+                  id="penta-exercicio-bpm"
+                  type="range"
+                  min="40"
+                  max="160"
+                  value="60"
+                />
+              </label>
+              <button type="button" id="penta-exercicio-tocar">
+                Ouvir sequência
+              </button>
+            </div>
+            <p class="nota" id="penta-exercicio-status" role="status"></p>
+            <p class="nota">Depois, repita o padrão em outra forma.</p>
+          </div>
+        </section>
+        <section
+          class="band penta-aplicacao"
+          id="penta-aplicacao"
+          aria-labelledby="penta-aplicacao-title"
+        >
+          <div class="in">
+            <p class="eyebrow">Aplicação harmônica</p>
+            <h2 id="penta-aplicacao-title">
+              Use uma pentatônica para colorir cada acorde
+            </h2>
+            <p>
+              II–V–I é uma sequência com o 2º, o 5º e o 1º acorde de uma
+              tonalidade maior. Cada frase termina em uma nota do acorde. As
+              cores sugeridas nos cartões são caminhos possíveis, não regras.
+            </p>
+            <ol class="penta-passos">
+              <li>
+                Escolha o tom, uma região do braço e a forma. “Automática”
+                escolhe a forma mais próxima da região.
+              </li>
+              <li>
+                Escolha o Caminho A ou B e o ritmo. O andamento é o mesmo do
+                exercício anterior.
+              </li>
+              <li>
+                Ouça a frase completa ou use “Ouvir frase deste acorde” para
+                comparar um acorde por vez. Os cartões mostram as notas e a
+                nota-alvo.
+              </li>
+              <li>
+                Antes de abrir “Ver forma”, tente achar a nota-alvo no
+                instrumento. No mapa, “A” marca esse alvo e os outros números
+                indicam os dedos.
+              </li>
+            </ol>
+            <div class="penta-aplicacao-controles">
+              <label
+                class="penta-aplicacao-controle"
+                for="penta-aplicacao-tom"
+              >
+                Tom maior
+                <select id="penta-aplicacao-tom"></select>
+              </label>
+              <label
+                class="penta-aplicacao-controle"
+                for="penta-aplicacao-regiao"
+              >
+                Região preferida
+                <select id="penta-aplicacao-regiao">
+                  <option value="3">Perto da casa 3</option>
+                  <option value="8">Perto da casa 8</option>
+                  <option value="13">Perto da casa 13</option>
+                  <option value="18">Perto da casa 18</option>
+                </select>
+              </label>
+              <label
+                class="penta-aplicacao-controle"
+                for="penta-aplicacao-forma-select"
+              >
+                Forma pentatônica
+                <select id="penta-aplicacao-forma-select">
+                  <option value="auto">Automática</option>
+                  <option value="0">Forma 1</option>
+                  <option value="1">Forma 2</option>
+                  <option value="2">Forma 3</option>
+                  <option value="3">Forma 4</option>
+                  <option value="4">Forma 5</option>
+                </select>
+              </label>
+              <label
+                class="penta-aplicacao-controle"
+                for="penta-aplicacao-frase-select"
+              >
+                Caminho da frase
+                <select id="penta-aplicacao-frase-select">
+                  <option value="a">Caminho A</option>
+                  <option value="b">Caminho B</option>
+                </select>
+              </label>
+              <label
+                class="penta-aplicacao-controle"
+                for="penta-aplicacao-ritmo-select"
+              >
+                Ritmo da frase
+                <select id="penta-aplicacao-ritmo-select">
+                  <option value="semínimas">Semínimas</option>
+                  <option value="colcheias">Colcheias em pares</option>
+                  <option value="sincopado">Sincopado</option>
+                </select>
+              </label>
+            </div>
+            <p class="nota">
+              O Caminho B muda o contorno, mas mantém o alvo e a aproximação
+              por semitom. No ritmo sincopado, duas notas caem entre os tempos.
+            </p>
+            <p
+              class="harmonia-tom"
+              id="penta-aplicacao-titulo"
+              aria-live="polite"
+            ></p>
+            <div
+              class="penta-aplicacao-acordes"
+              id="penta-aplicacao-acordes"
+            ></div>
+            <div class="penta-aplicacao-acoes">
+              <button type="button" id="penta-aplicacao-ouvir">
+                Ouvir escalas sobre II–V–I
+              </button>
+              <button type="button" id="penta-aplicacao-frase">
+                Ouvir frase com notas-alvo
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div id="harmony-view" hidden>
+        <section
+          class="band hero study-module"
+          id="estudo-harmonia"
+          aria-labelledby="harmony-title"
+        >
+          <div class="in">
+            <p class="eyebrow">Estudo de harmonia</p>
+            <h2 id="harmony-title">Campo harmônico maior</h2>
+            <p>
+              Em cada tom maior, empilhe terças sobre as notas da escala para
+              formar sete acordes. Escolha um tom, compare tríades e acordes com
+              sétima, e toque cada grau para ouvir sua sonoridade.
+            </p>
+            <div
+              class="tons harmonia-tons"
+              id="harmonia-tons"
+              role="group"
+              aria-label="Tom maior"
+            ></div>
+            <p class="harmonia-tom" id="harmonia-tom" aria-live="polite"></p>
+            <div
+              class="penta-switch harmonia-formatos"
+              id="harmonia-formatos"
+              role="group"
+              aria-label="Tipo de acorde"
+            >
+              <button type="button" data-formato="triades" aria-pressed="true">
+                Tríades
+              </button>
+              <button type="button" data-formato="setimas" aria-pressed="false">
+                Com sétima
+              </button>
+            </div>
+            <div class="harmonia-acordes" id="harmonia-acordes"></div>
+          </div>
+        </section>
+        <section class="band harmonia-explicacao">
+          <div class="in">
+            <h2>Como usar esse mapa</h2>
+            <p>
+              Tônica é repouso; subdominante prepara o movimento; dominante cria
+              tensão e costuma pedir volta à tônica. Junte graus para criar
+              caminhos harmônicos e compare o som.
+            </p>
+            <div class="harmonia-pratica">
+              <div>
+                <h3>Experimente I–IV–V–I</h3>
+                <p>
+                  Ouça uma progressão com repouso, preparação, tensão e retorno
+                  no tom que você selecionou.
+                </p>
+              </div>
+              <button type="button" id="harmonia-exemplo">
+                Ouvir progressão
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="site-footer" id="sobre">
+      <div class="site-footer-in">
+        <p>Projeto independente, feito para aprender e praticar música.</p>
+        <p>
+          Se este espaço ajudar no seu estudo, o apoio voluntário via Pix
+          estará disponível em breve.
+        </p>
+      </div>
+    </footer>
 
     <script type="module" src="js/app.js"></script>
     <script>

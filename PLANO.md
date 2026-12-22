@@ -1,201 +1,85 @@
-# Plano de melhoria: Mão Firme
+# Plano de evolução do estudo musical interativo
 
-**Objetivo:** ser o melhor treino em português para improvisar sem tirar a mão da região. O app fica aberto e grátis; a receita vem do ebook com treinos guiados que abrem direto nele.
+**Visão:** uma plataforma em português para estudar teoria, visualizar notas no instrumento, ouvir exemplos e praticar de forma interativa. Começamos pela guitarra; o projeto poderá crescer para violão, baixo e outros instrumentos.
 
-**Regra de corte:** se uma ideia não ajuda o guitarrista a trocar de acorde com a mão parada, ela vai para o fim da fila. Em quantidade de sons, estilos e escalas, os concorrentes já estão na frente.
+O nome final ainda está em aberto. O avanço do projeto não depende de feedback: testes com pessoas podem acontecer em paralelo e ajudam a priorizar melhorias.
 
-## Como começar no VS Code
+## Estado atual
 
-1. Abra esta pasta no VS Code e rode `git init`, `git add .` e `git commit -m "versao 1"`.
-2. `npm test` confere a teoria musical. Os dois testes devem passar.
-3. `npm run dev` abre o app em `http://localhost:8080`.
-4. Faça uma tarefa por commit e rode `npm test` antes de cada um.
+**Fase atual: ampliar a prática de pentatônica e conectar teoria, fraseado e braço.**
 
-Para publicar, siga o `PUBLICAR.md`.
+### Implementado
 
-## O que temos hoje
+- Página inicial com acesso separado aos estudos de escala maior, pentatônica e harmonia.
+- Estudo da escala maior com cinco formas na mesma região do braço.
+- Pentatônicas maior e menor nas cinco formas.
+- Exercício “vai três, volta um”, com seleção de forma, grau inicial, andamento e áudio.
+- Aplicação pentatônica em II–V–I nos 12 tons: dórico sobre ii, dominante alterado sobre V e lídio sobre I.
+- Frases originais transponíveis, com notas-alvo alcançadas por semitom; reprodução da progressão inteira ou de um acorde isolado.
+- Dois caminhos de frase e três padrões rítmicos para praticar o II–V–I; ambos mantêm a nota-alvo ligada à harmonia.
+- Mapas de braço com a nota-alvo destacada por contorno e pela letra “A”.
+- Seleção de quatro regiões e escolha automática ou explícita das cinco formas para tentar localizar a nota-alvo antes de abrir o mapa.
+- Campo harmônico maior em tríades e tétrades, nos 12 tons, com reprodução de acordes e exemplo de progressão.
+- Código separado em módulos JavaScript, CSS externo, service worker e geração de arquivos versionados.
+- Testes automatizados de teoria musical, incluindo verificações nos 12 tons.
 
-O app inteiro está em `public/index.html`, sem framework e sem back-end.
+### Verificação técnica atual
 
-| Parte | Onde no código | Limite atual |
-|---|---|---|
-| Cinco formas | `F`, `place()`, `notes()` | Escolhe a forma pela casa fixa e ignora de onde a mão vem |
-| Bases | `B`, `Q`, `build()` | 10 fixas, 1 acorde por compasso, 4 tipos de acorde |
-| Ritmos | `R`, `step()` | 11 estilos, só 4 tempos, sem viradas nem variação |
-| Sons | `HIT`, `keys()`, `bass()` | Sintetizados; acordes sem condução de vozes |
-| Braço | `board()`, `paint()` | Só destro e afinação padrão |
-| Estado | `S`, `load()`, `save()` | Salvo só no navegador; não dá para enviar um treino por link |
+- `npm.cmd test`: 12 testes passam.
+- `node tools/versionar.mjs`: gera `.build/public` com os endereços versionados.
+- `npm.cmd run dev`: inicia o servidor local em `http://localhost:8080`.
 
-## Ordem das fases
+Os testes e verificações no navegador não substituem a validação final em celulares e instrumentos reais.
 
-| Fase | Entrega | Tamanho | Depende de |
-|---|---|---|---|
-| 0 | Código organizado | M | nada |
-| 1 | App no ar e testado com gente | P | nada |
-| 2 | Acordes digitados pelo usuário | G | 0 |
-| 3 | Mão parada de verdade | M | 0 |
-| 4 | Treinos guiados por link | M | 0 |
-| 5 | Som melhor | M | 0 |
-| 6 | Ebook ligado ao app | M | 1 e 4 |
+## O que falta fazer
 
-P, M e G são tamanhos relativos, não prazos. **As fases 0 e 1 podem andar juntas.** O resultado da fase 1 decide se 2, 3 ou 4 vem primeiro.
+### 1. Continuar a prática de pentatônica — prioridade atual
 
----
+- [x] Permitir escolher regiões e conferir a localização da nota-alvo no mapa.
+- [x] Permitir escolher explicitamente cada uma das cinco formas para praticar as notas-alvo.
+- [x] Explorar variações rítmicas e novos caminhos de fraseado sem perder a ligação com os acordes.
+- [x] Reescrever as instruções dos exercícios em passos claros e acionáveis.
+- [ ] Validar a compreensão das instruções em testes com iniciantes.
 
-## Fase 0: organizar o código
+### 2. Aprofundar harmonia e aplicação
 
-- [ ] Passar o Prettier no `index.html`, em um commit só de formatação.
-- [ ] Separar o script em módulos:
-  - `public/js/escala.js`: `F`, `place`, `notes`, `spell`, nomes e graus
-  - `public/js/bases.js`: `Q`, `B`, `build`
-  - `public/js/ritmos.js`: `R`
-  - `public/js/audio.js`: sons e volumes
-  - `public/js/sequenciador.js`: `play`, `stop`, `step`
-  - `public/js/braco.js`: `board`, `paint`
-  - `public/js/app.js`: estado, controles e eventos
-- [ ] Mover o CSS para `public/estilo.css`.
-- [ ] Trocar a leitura do HTML nos testes por `import`.
-- [ ] Incluir os arquivos novos na lista `A` do `sw.js` e mudar `cinco-formas-1` para `cinco-formas-2`.
+- [ ] Criar exercícios que levem o campo harmônico para progressões tocáveis.
+- [ ] Permitir montar progressões próprias e escolher como praticá-las.
+- [ ] Evoluir a visualização de vozes e notas-guia entre acordes.
 
-**Pronto quando:** os testes passam, o app se comporta igual e abre sem internet depois da primeira visita.
+### 3. Preparar o projeto para outros instrumentos
 
-**Cuidado:** `escala.js` e `bases.js` não podem usar `document` nem `window`. É isso que permite testá-los no Node.
+- [ ] Separar afinação, número de cordas e regiões do braço em configurações de instrumento.
+- [ ] Depois, adaptar os estudos para violão, baixo e outros instrumentos, sem duplicar a lógica musical.
+- [ ] Considerar suporte para canhotos.
 
-## Fase 1: colocar no ar e testar com 10 guitarristas
+### 4. Validar e publicar com segurança
 
-- [ ] Publicar em um subdomínio, seguindo o `PUBLICAR.md`.
-- [ ] Testar em um Android e em um iPhone reais: som, tela ligada, instalação e uso offline.
-- [ ] Ouvir os 11 ritmos com fone e anotar os que soam errados.
-- [ ] Chamar 10 pessoas: 6 iniciantes, 2 intermediários e 2 professores.
-- [ ] Pedir um treino de 10 minutos sem explicar nada e anotar onde travam.
-- [ ] Depois de 7 dias, perguntar: "Você abriu de novo? Para fazer o quê?"
+- [ ] Testar áudio, layout, instalação e uso offline em celulares Android e iPhone.
+- [ ] Conferir navegação por teclado, foco visível, contraste e funcionamento com movimento reduzido.
+- [ ] Recolher feedback de pessoas que testarem o site; usar os relatos para priorização, não como condição para continuar desenvolvendo.
+- [ ] Repetir `npm.cmd test` e `node tools/versionar.mjs` antes de preparar uma publicação.
+- [ ] Conferir o cache do service worker e os arquivos gerados antes do deploy.
 
-**Como decidir:**
+## Ideias para depois
 
-| Resultado | Próximo passo |
-|---|---|
-| 4 ou mais voltaram sozinhos | Seguir para a fase que eles mais pediram |
-| 1 a 3 voltaram | Fazer a fase 4: falta um motivo para voltar |
-| Ninguém voltou | Parar de programar e entrevistar os 10 |
+- Entrada de cifras e criação de bases personalizadas.
+- Treinos compartilháveis por link, com etapas e andamento progressivo.
+- Melhorias de timbres, condução de vozes e variações de ritmo.
+- Integração com ebook, login, pagamentos ou avaliação por microfone — fora do foco atual; só retomar se fizer sentido para a evolução do produto.
 
-Os cortes são uma referência para a decisão, não uma estatística.
+## Estrutura técnica
 
-## Fase 2: acordes digitados pelo usuário
+- `public/index.html`: estrutura e conteúdo das telas.
+- `public/estilo.css`: estilos da aplicação.
+- `public/js/escala.js`, `bases.js`, `harmonia.js` e demais módulos: teoria, exercícios, áudio, estado e desenhos do braço.
+- `tests/`: testes executados com o runner nativo do Node.js.
+- `tools/versionar.mjs`: gera a publicação em `.build/public`; não editar os arquivos gerados manualmente.
+- `PUBLICAR.md`: instruções de publicação na VPS.
 
-É a maior distância para os concorrentes.
+## Critérios para cada etapa
 
-- [ ] Criar `public/js/cifra.js` com `lerCifra("Am7")`, que devolve a fundamental e o tipo.
-- [ ] Aceitar `C`, `Cm`, `C7`, `Cmaj7`, `C7M`, `Cm7`, `Cm7b5`, `Cm7(b5)`, `Cø`, `Cdim`, `C°`, `C6`, `Csus4`, `C/E`, e tanto `#` e `b` quanto `♯` e `♭`.
-- [ ] Criar um campo de texto: `Am7 | D7 | Gmaj7 | Gmaj7`, com `|` separando compassos.
-- [ ] Permitir dois acordes no compasso: `Dm7 G7 | Cmaj7`. Isso muda o `step()`, que hoje troca de acorde só no passo 0.
-- [ ] Escolher a escala pela tabela abaixo e deixar o usuário trocar.
-- [ ] Mostrar qual cifra não foi entendida, sem apagar o que a pessoa digitou.
-- [ ] Salvar várias bases com nome no navegador.
-
-**Escala inicial de cada acorde.** Nenhuma escala nova é necessária: os modos usam o desenho da maior com outra tônica, como o blues já faz. `r` é a fundamental do acorde; os valores são semitons.
-
-| Acorde | Situação | Tônica da escala | `mode` |
-|---|---|---|---|
-| maj7, 6 ou maior | padrão | `r` | `M` |
-| maj7 | é o 4º grau do tom | `r + 7` | `M` |
-| m7 ou menor | padrão (dórico) | `r + 10` | `M` |
-| m7 | é o 1º grau de tom menor | `r` | `n` |
-| 7 | padrão (mixolídio) | `r + 5` | `M` |
-| 7 | resolve em menor uma quarta acima | `r + 5` | `h` |
-| m7♭5 | padrão (lócrio) | `r + 1` | `M` |
-| dim7 | padrão | `r + 1` | `h` |
-
-**Pronto quando:** há teste para cada cifra da lista e para cada linha da tabela, nos 12 tons, conferindo que todas as notas do acorde estão na escala. `Dm7 G7 | Cmaj7` toca e o braço acompanha.
-
-**Exceção:** `sus4` pode usar a linha do acorde 7. Em `C/E`, só o baixo muda.
-
-## Fase 3: mão parada de verdade
-
-É o nosso diferencial. Hoje a forma é escolhida acorde por acorde, em relação à casa fixa.
-
-- [ ] Fazer `place()` receber a posição anterior e escolher o caminho com menos movimento na sequência inteira.
-- [ ] Mostrar quanto a mão andou na volta: "2 casas em 12 compassos".
-- [ ] Marcar no braço as notas que mudam para o próximo acorde: as que saem e as que entram.
-- [ ] Mostrar a próxima forma, apagada, no último tempo do compasso.
-- [ ] Criar o modo "só notas guia", que esconde tudo menos a 3ª e a 7ª.
-- [ ] Criar o modo "sem ajuda", que esconde o braço e mostra por 1 compasso a cada volta.
-- [ ] Adicionar braço para canhoto.
-
-**Pronto quando:** um teste confirma que nenhuma base anda mais que hoje e que a mão nunca sai de uma casa para cada lado da região.
-
-## Fase 4: treinos guiados por link
-
-É o que liga o ebook ao app.
-
-- [ ] Criar `public/treinos.json`: nome, objetivo, passos, tom, base, ritmo, andamento e duração.
-- [ ] Abrir pelo endereço: `/?treino=semana-1-dia-2`.
-- [ ] Mostrar uma tela de sessão com passo atual, tempo restante e próximo passo.
-- [ ] Subir o andamento sozinho: por exemplo, 5 bpm a cada 2 voltas, até um limite.
-- [ ] Marcar treino concluído e mostrar os dias praticados, salvos no navegador.
-- [ ] Transformar o plano de quatro semanas em 24 treinos, 6 por semana.
-- [ ] Criar "Copiar link deste treino" para professores enviarem a alunos.
-
-**Pronto quando:** um QR code do ebook abre o treino certo no celular, a um toque de começar. O navegador exige esse toque para liberar o som.
-
-**Cuidado:** valide tudo que vier do endereço. Um valor desconhecido abre o app normal, e nada do link entra na página como HTML.
-
-## Fase 5: som melhor
-
-- [ ] Corrigir primeiro os ritmos apontados na fase 1.
-- [ ] Fazer condução de vozes em `keys()`: cada nota anda para a mais próxima do acorde seguinte.
-- [ ] Criar uma variação por ritmo e uma virada no último compasso da volta.
-- [ ] Variar um pouco a força das batidas.
-- [ ] Trocar bateria e baixo por amostras gravadas, com licença que permita uso comercial. Guardar a licença no projeto.
-- [ ] Adicionar ritmos que os alunos usam: xote, sertanejo, worship e reggae.
-- [ ] Adicionar compasso de 3 tempos.
-
-**Pronto quando:** em um teste às cegas, a maioria dos 10 guitarristas prefere o som novo, e a primeira carga fica abaixo de 3 MB.
-
-## Fase 6: ebook ligado ao app
-
-- [ ] Colocar um QR code por capítulo prático do "Desvendando a Guitarra".
-- [ ] Criar no app uma chamada discreta para o ebook, no fim de um treino concluído.
-- [ ] Vender o ebook em plataforma pronta, para não lidar com pagamento na VPS.
-- [ ] Oferecer a professores um conjunto de links de treino.
-- [ ] Registrar um domínio próprio antes de imprimir QR codes. Trocar depois quebra os impressos.
-- [ ] Medir visitas e treinos concluídos com ferramenta sem cookies, e explicar isso em uma página de privacidade.
-
-**Pronto quando:** uma pessoa de fora compra, lê, abre o treino pelo QR code e termina sem ajuda.
-
-**Conteúdo de terceiros:** não use nome, imagem, apostila nem trechos de aula de outro músico sem autorização por escrito.
-
----
-
-## Fica para depois
-
-| Ideia | Só fazer quando |
-|---|---|
-| Login e área paga | Houver compradores pedindo algo que o link não resolve |
-| Avaliação do solo pelo microfone | As fases 2 a 4 estiverem prontas e em uso |
-| App nas lojas | O uso pelo navegador já for recorrente |
-| Versão em inglês | O produto em português vender |
-
-## Pedidos prontos para o assistente de IA
-
-Use um por vez e revise o resultado antes do commit.
-
-**Fase 0**
-> Leia PLANO.md e public/index.html. Execute só a Fase 0, sem mudar o comportamento. Use módulos ES nativos, sem framework e sem bundler. escala.js e bases.js não podem acessar o DOM. No fim, rode npm test e liste o que devo conferir à mão.
-
-**Fase 2**
-> Leia a Fase 2 do PLANO.md. Escreva primeiro os testes de cifra.js, com todas as cifras da lista e todas as linhas da tabela de escalas nos 12 tons. Depois implemente até passarem. Não altere a interface nesta etapa.
-
-**Fase 3**
-> Leia a Fase 3 do PLANO.md. Faça place() considerar a posição anterior e minimizar o movimento na sequência inteira. Escreva um teste que compare o movimento total com o algoritmo atual em todas as bases, tons e casas.
-
-**Fase 4**
-> Leia a Fase 4 do PLANO.md. Proponha o formato de treinos.json com dois exemplos e espere minha aprovação antes de programar a tela.
-
-## Lista de conferência antes de publicar
-
-- [ ] `npm test` passou
-- [ ] Versão do cache no `sw.js` aumentada, se a lista de arquivos mudou
-- [ ] Testado em 380 px de largura e no computador
-- [ ] Base tocando por 5 minutos sem perder o tempo
-- [ ] Troca de tom, base e ritmo com a música tocando
-- [ ] Abre sem internet depois da primeira visita
+- O exercício tem um objetivo musical claro e instruções compreensíveis.
+- A teoria é testada nos 12 tons quando aplicável.
+- O comportamento existente continua funcionando.
+- A interface funciona em telas pequenas e pode ser usada com teclado.

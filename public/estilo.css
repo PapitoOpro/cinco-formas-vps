@@ -687,3 +687,561 @@ button[aria-pressed="true"] {
     0 0 0 2px #fff3dc,
     0 10px 24px -8px rgba(255, 160, 0, 0.65);
 }
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  z-index: 30;
+  padding: 10px 14px;
+  background: var(--ouro);
+  color: var(--inv);
+  font-weight: 700;
+}
+.skip-link:focus {
+  top: 8px;
+}
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: rgba(13, 10, 8, 0.96);
+}
+.site-nav-in {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1160px;
+  min-height: 64px;
+  margin: auto;
+  padding: 8px 5vw;
+}
+.site-nav a {
+  text-decoration: none;
+}
+.site-brand {
+  margin-right: auto;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.site-nav-links a {
+  color: var(--soft);
+  font-size: 14px;
+}
+.site-nav-links a:hover,
+.site-nav-links a:focus-visible {
+  color: var(--ink);
+}
+.site-nav-cta,
+.home-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--ouro);
+  border-radius: 4px;
+  background: var(--ouro);
+  color: var(--inv);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+.site-nav-cta:hover,
+.home-cta:hover {
+  background: #ffd078;
+  border-color: #ffd078;
+}
+.home-panel {
+  padding: clamp(52px, 8vw, 108px) max(5vw, 16px);
+  border-bottom: 1px solid rgba(255, 176, 32, 0.35);
+  background: var(--bg);
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.92fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 96px);
+  max-width: 1160px;
+  margin: auto;
+}
+.home-copy {
+  max-width: 620px;
+}
+.home-kicker {
+  margin: 0 0 18px;
+  color: var(--ouro);
+  font-size: 14px;
+  font-weight: 700;
+}
+.home-copy h1 {
+  max-width: 11ch;
+  margin: 0 0 20px;
+  color: var(--ink);
+  font-size: clamp(44px, 6.4vw, 78px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.home-intro {
+  max-width: 48ch;
+  margin: 0 0 24px;
+  color: var(--soft);
+  font-size: clamp(17px, 2vw, 20px);
+}
+.home-caption {
+  margin: 12px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+.neck-card {
+  margin: 0;
+  padding: 16px 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #15100d;
+}
+.hero-neck {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.neck-card figcaption {
+  padding: 10px 2px 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+.study-directory {
+  padding: clamp(48px, 7vw, 84px) max(5vw, 16px);
+  background: #120d0a;
+  border-bottom: 1px solid var(--line);
+}
+.directory-in {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: clamp(28px, 6vw, 80px);
+  max-width: 1160px;
+  margin: auto;
+}
+.directory-heading h2 {
+  max-width: 12ch;
+  margin-bottom: 14px;
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.04em;
+}
+.directory-heading > p:last-child {
+  max-width: 38ch;
+  color: var(--soft);
+}
+.study-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.study-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.study-row-available {
+  padding-left: 14px;
+  border-left: 2px solid var(--ouro);
+}
+.study-number {
+  align-self: start;
+  padding-top: 3px;
+  color: var(--ouro);
+  font-size: 13px;
+  font-weight: 700;
+}
+.study-copy h3 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.study-copy p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.study-link {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--ouro);
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.study-state {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--soft);
+  font-size: 12px;
+  text-align: right;
+}
+.study-row-available .study-state {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--ouro);
+  text-align: left;
+}
+.study-row-upcoming .study-copy {
+  opacity: 0.72;
+}
+.study-module.hero {
+  background: var(--bg);
+}
+#estudos,
+#estudo-maior,
+#estudo-pentatonica,
+#estudo-harmonia,
+#penta-pratica,
+#penta-aplicacao {
+  scroll-margin-top: 76px;
+}
+.study-module h2 {
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: -0.01em;
+  background: none;
+  color: var(--ink);
+}
+.study-module #play {
+  border: 1px solid var(--ouro);
+  border-radius: 6px;
+  background: var(--ouro);
+  color: var(--inv);
+  box-shadow: none;
+}
+.study-module #play:hover {
+  background: #ffd078;
+}
+.study-module #play.rodando {
+  border-color: rgba(255, 176, 32, 0.6);
+  background: transparent;
+  color: var(--ink);
+}
+.penta-switch {
+  display: flex;
+  gap: 8px;
+  margin: 22px 0 10px;
+}
+.penta-switch button[aria-pressed="true"] {
+  border-color: var(--ouro);
+  background: var(--ouro);
+  color: var(--inv);
+}
+.penta-graus {
+  margin: 0;
+  color: var(--soft);
+}
+.penta-card {
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+.penta-card h3 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 17px;
+}
+.penta-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.penta-listen {
+  min-height: 40px;
+}
+.penta-pratica {
+  background: #120d0a;
+}
+.penta-pratica h2 {
+  margin-bottom: 14px;
+}
+.penta-passos {
+  max-width: 72ch;
+  margin: 16px 0 22px;
+  padding-left: 1.35rem;
+  color: var(--soft);
+}
+.penta-passos li + li {
+  margin-top: 8px;
+}
+.penta-exercicio-controles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: end;
+  gap: 14px;
+  max-width: 900px;
+  margin: 22px 0 14px;
+}
+.penta-exercicio-controles label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.penta-exercicio-controles select {
+  width: 100%;
+}
+.penta-exercicio-controles input[type="range"] {
+  width: 100%;
+  accent-color: var(--ouro);
+}
+.penta-exercicio-controles output {
+  color: var(--ouro);
+}
+.penta-aplicacao {
+  background: var(--bg);
+}
+.penta-aplicacao-controles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  max-width: 840px;
+  margin-top: 22px;
+}
+.penta-aplicacao-controle {
+  display: grid;
+  gap: 8px;
+  max-width: 270px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.penta-aplicacao-controle select {
+  width: 100%;
+}
+.penta-aplicacao-acordes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.penta-aplicacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.penta-aplicacao-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid var(--ouro);
+  background: rgba(255, 255, 255, 0.035);
+}
+.penta-aplicacao-card h3,
+.penta-aplicacao-card p {
+  margin: 0;
+}
+.penta-aplicacao-card h3 {
+  color: var(--ink);
+  font-size: 17px;
+}
+.penta-aplicacao-card p {
+  color: var(--soft);
+  font-size: 14px;
+}
+.penta-aplicacao-grau {
+  color: var(--ouro) !important;
+  font-weight: 700;
+}
+.penta-aplicacao-forma {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.penta-aplicacao-forma summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.penta-aplicacao-forma svg {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.harmonia-tom {
+  margin: 14px 0 0;
+  color: var(--ouro);
+  font-weight: 700;
+}
+.harmonia-formatos {
+  margin-top: 14px;
+}
+.harmonia-acordes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.harmonia-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+.harmonia-romano,
+.harmonia-qualidade,
+.harmonia-notas {
+  margin: 0;
+  color: var(--soft);
+}
+.harmonia-romano {
+  font-size: 13px;
+}
+.harmonia-qualidade {
+  color: var(--ink);
+  font-size: 13px;
+}
+.harmonia-card > button {
+  min-width: 90px;
+  min-height: 48px;
+  border-color: rgba(255, 176, 32, 0.45);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 800;
+}
+.harmonia-funcao {
+  padding: 4px 8px;
+  border-left: 2px solid var(--ouro);
+  color: var(--ouro);
+  font-size: 12px;
+}
+.harmonia-subdominante .harmonia-funcao {
+  border-color: #83b4ff;
+  color: #a7ccff;
+}
+.harmonia-dominante .harmonia-funcao {
+  border-color: #ff826e;
+  color: #ff9a89;
+}
+.harmonia-explicacao {
+  background: #120d0a;
+}
+.harmonia-explicacao > .in > p {
+  max-width: 68ch;
+  color: var(--soft);
+}
+.harmonia-pratica {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.harmonia-pratica h3,
+.harmonia-pratica p {
+  margin: 0;
+}
+.harmonia-pratica p {
+  margin-top: 6px;
+  color: var(--soft);
+}
+.site-footer {
+  padding: 28px max(5vw, 16px);
+  border-top: 1px solid var(--line);
+  background: #0a0807;
+}
+.site-footer-in {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 32px;
+  max-width: 1160px;
+  margin: auto;
+}
+.site-footer p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .home-grid,
+  .directory-in {
+    grid-template-columns: 1fr;
+  }
+  .home-copy h1 {
+    max-width: 12ch;
+  }
+  .neck-card {
+    max-width: 620px;
+  }
+  .directory-heading h2 {
+    max-width: 16ch;
+  }
+}
+@media (max-width: 560px) {
+  #estudos,
+  #estudo-maior,
+  #estudo-pentatonica,
+  #estudo-harmonia {
+    scroll-margin-top: 144px;
+  }
+  .site-nav-in {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 16px;
+  }
+  .site-brand {
+    width: 100%;
+  }
+  .site-nav-links {
+    gap: 18px;
+  }
+  .site-nav-cta {
+    margin-left: auto;
+  }
+  .study-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+  .study-link,
+  .study-state {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+    text-align: left;
+  }
+  .study-row-available .study-state {
+    grid-column: 2;
+  }
+  .site-footer-in {
+    flex-direction: column;
+  }
+  .harmonia-pratica {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-cta,
+  .home-cta {
+    transition: none;
+  }
+}

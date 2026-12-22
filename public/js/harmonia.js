@@ -1,0 +1,149 @@
+import { md, nome, PENTATONICA, pt, spell } from "./escala.js";
+
+const ESCALA = [0, 2, 4, 5, 7, 9, 11];
+const FORMATOS = {
+  triades: {
+    sufixos: ["", "m", "m", "", "", "m", "°"],
+    qualidade: ["maior", "menor", "menor", "maior", "maior", "menor", "diminuto"],
+    romanos: ["I", "ii", "iii", "IV", "V", "vi", "vii°"],
+    intervalos: [
+      [0, 4, 7],
+      [0, 3, 7],
+      [0, 3, 7],
+      [0, 4, 7],
+      [0, 4, 7],
+      [0, 3, 7],
+      [0, 3, 6],
+    ],
+  },
+  setimas: {
+    sufixos: ["maj7", "m7", "m7", "maj7", "7", "m7", "m7♭5"],
+    qualidade: [
+      "maior com sétima maior",
+      "menor com sétima menor",
+      "menor com sétima menor",
+      "maior com sétima maior",
+      "dominante",
+      "menor com sétima menor",
+      "meio-diminuto",
+    ],
+    romanos: ["Imaj7", "ii7", "iii7", "IVmaj7", "V7", "vi7", "viiø7"],
+    intervalos: [
+      [0, 4, 7, 11],
+      [0, 3, 7, 10],
+      [0, 3, 7, 10],
+      [0, 4, 7, 11],
+      [0, 4, 7, 10],
+      [0, 3, 7, 10],
+      [0, 3, 6, 10],
+    ],
+  },
+};
+const FUNCOES = [
+  "Tônica",
+  "Subdominante",
+  "Tônica",
+  "Subdominante",
+  "Dominante",
+  "Tônica",
+  "Dominante",
+];
+
+export function campoHarmonico(key, formato = "triades") {
+  if (!Number.isInteger(key) || key < 0 || key > 11)
+    throw new RangeError(`Tom inválido: ${key}`);
+  const dados = FORMATOS[formato];
+  if (!dados) throw new RangeError(`Formato harmônico inválido: ${formato}`);
+
+  return ESCALA.map((_, grau) => {
+    const notas = dados.intervalos[grau].map((intervalo, indice) => {
+      const escalaGrau = (grau + indice * 2) % 7;
+      const nome = spell(key, "M", ESCALA[escalaGrau]);
+      const semitons = intervalo + ESCALA[grau];
+      return {
+        nome,
+        midi: 60 + key + semitons,
+      };
+    });
+    return {
+      grau: grau + 1,
+      romano: dados.romanos[grau],
+      simbolo: notas[0].nome + dados.sufixos[grau],
+      qualidade: dados.qualidade[grau],
+      funcao: FUNCOES[grau],
+      notas,
+    };
+  });
+}
+
+const CORES_II_V_I = [
+  {
+    papel: "II",
+    acorde: 1,
+    raizPentatonica: 4,
+    intervaloSobreAcorde: 2,
+    modo: "n",
+    cor: "Dórico",
+    formula: ["9", "♭3", "11", "13", "1"],
+    alvo: "♭3",
+    frase: [2, 5, 2, 3],
+    fraseAlternativa: [5, 7, 2, 3],
+  },
+  {
+    papel: "V",
+    acorde: 4,
+    raizPentatonica: 10,
+    intervaloSobreAcorde: 3,
+    modo: "n",
+    cor: "Dominante alterado",
+    formula: ["♯9", "♭5", "♯5", "♭7", "♭9"],
+    alvo: "3",
+    frase: [1, 6, 3, 4],
+    fraseAlternativa: [6, 8, 3, 4],
+  },
+  {
+    papel: "I",
+    acorde: 0,
+    raizPentatonica: 2,
+    intervaloSobreAcorde: 2,
+    modo: "M",
+    cor: "Lídio",
+    formula: ["9", "3", "♯11", "13", "7"],
+    alvo: "1",
+    frase: [2, 6, 11, 12],
+    fraseAlternativa: [6, 9, 11, 12],
+  },
+];
+
+export function aplicacaoPentatonicaII_V_I(key) {
+  if (!Number.isInteger(key) || key < 0 || key > 11)
+    throw new RangeError(`Tom inválido: ${key}`);
+  const acordes = campoHarmonico(key, "setimas");
+  return CORES_II_V_I.map((item) => {
+    const acorde = acordes[item.acorde];
+    const raiz = md(key + item.raizPentatonica);
+    const raizMidi = acorde.notas[0].midi + item.intervaloSobreAcorde;
+    const montarFrase = (intervalos) =>
+      intervalos.map((intervalo) => ({
+        nome: pt(nome(md(acorde.notas[0].midi + intervalo), "M")),
+        midi: acorde.notas[0].midi + intervalo,
+        intervalo,
+      }));
+    return {
+      papel: item.papel,
+      acorde,
+      tonica: raiz,
+      modo: item.modo,
+      cor: item.cor,
+      escala: `${pt(nome(raiz, "M"))} ${item.modo === "n" ? "menor" : "maior"} pentatônica`,
+      formula: item.formula,
+      alvo: item.alvo,
+      frase: montarFrase(item.frase),
+      fraseAlternativa: montarFrase(item.fraseAlternativa),
+      notas: PENTATONICA[item.modo].map((intervalo) => ({
+        nome: pt(nome(md(raiz + intervalo), "M")),
+        midi: raizMidi + intervalo,
+      })),
+    };
+  });
+}
