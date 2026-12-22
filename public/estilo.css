@@ -1186,6 +1186,28 @@ button[aria-pressed="true"] {
   min-width: 36px;
   min-height: 36px;
 }
+.harmonia-guias,
+.harmonia-guias ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.harmonia-guias > li {
+  margin-bottom: 12px;
+}
+.harmonia-guias ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--ouro);
+}
+.harmonia-guias .voz-nota-comum {
+  color: var(--ouro);
+}
+.harmonia-guias .voz-semitom {
+  color: #a7ccff;
+}
 .harmonia-controles {
   display: flex;
   flex-wrap: wrap;

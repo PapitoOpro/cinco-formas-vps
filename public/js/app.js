@@ -20,6 +20,8 @@ import {
   campoHarmonico,
   aplicacaoPentatonicaII_V_I,
   montarProgressao,
+  notasGuia,
+  conducaoDeVozes,
   PROGRESSAO_MAX,
   PROGRESSOES_PRONTAS,
 } from "./harmonia.js";
@@ -647,6 +649,21 @@ function drawProgressao() {
     )
     .join("");
   $("harmonia-progressao-vazia").hidden = acordes.length > 0;
+  const trocas = conducaoDeVozes(acordes);
+  $("harmonia-guias").hidden = !trocas.length;
+  $("harmonia-guias-lista").innerHTML = trocas
+    .map(
+      (t) => `<li><b>${t.de} → ${t.para}</b><ul>${t.vozes
+        .map(
+          (v) =>
+            `<li class="voz-${v.tipo.replace(" ", "-")}">${pt(v.de)} (${v.deRotulo}) → ${pt(v.para)} (${v.paraRotulo}): ${v.tipo === "nota comum" ? "nota comum" : `${v.tipo} ${v.semitons < 0 ? "descendo" : "subindo"}`}</li>`,
+        )
+        .join("")}</ul></li>`,
+    )
+    .join("");
+  $("harmonia-guias-nota").textContent = harmoniaFormato === "setimas"
+    ? "Notas-guia: 3ª e 7ª de cada acorde."
+    : "Notas-guia: 3ª e 5ª. Com sétima você vê a 3ª e a 7ª, que definem o som do acorde.";
   $("harmonia-progressao-ouvir").disabled = !acordes.length;
   $("harmonia-progressao-limpar").disabled = !acordes.length;
 }

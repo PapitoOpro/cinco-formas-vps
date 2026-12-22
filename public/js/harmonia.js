@@ -174,3 +174,47 @@ export function montarProgressao(key, formato, graus) {
   const campo = campoHarmonico(key, formato);
   return graus.map((g) => campo[g - 1]);
 }
+
+// Notas-guia: a 3ª e a 7ª (sétimas) ou a 3ª e a 5ª (tríades).
+export function notasGuia(acorde) {
+  const [, terca, quinta, setima] = acorde.notas;
+  const segunda = setima ?? quinta;
+  return [
+    { rotulo: "3ª", ...terca },
+    { rotulo: setima ? "7ª" : "5ª", ...segunda },
+  ];
+}
+
+const distancia = (de, para) => ((para - de + 18) % 12) - 6;
+const tipoMovimento = (d) =>
+  d === 0 ? "nota comum" : Math.abs(d) === 1 ? "semitom" : Math.abs(d) === 2 ? "tom" : "salto";
+
+// Para cada par de acordes vizinhos, liga cada nota-guia à nota-guia mais próxima do acorde seguinte.
+export function conducaoDeVozes(acordes) {
+  if (!Array.isArray(acordes) || acordes.length < 2) return [];
+  return acordes.slice(0, -1).map((atual, i) => {
+    const proximo = acordes[i + 1];
+    const destinos = notasGuia(proximo);
+    return {
+      de: atual.simbolo,
+      para: proximo.simbolo,
+      vozes: notasGuia(atual).map((origem) => {
+        const alvo = destinos.reduce((melhor, d) =>
+          Math.abs(distancia(origem.midi, d.midi)) <
+          Math.abs(distancia(origem.midi, melhor.midi))
+            ? d
+            : melhor,
+        );
+        const semitons = distancia(origem.midi, alvo.midi);
+        return {
+          de: origem.nome,
+          deRotulo: origem.rotulo,
+          para: alvo.nome,
+          paraRotulo: alvo.rotulo,
+          semitons,
+          tipo: tipoMovimento(semitons),
+        };
+      }),
+    };
+  });
+}

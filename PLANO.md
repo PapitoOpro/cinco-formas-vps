@@ -25,7 +25,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 
 ### Verificação técnica atual
 
-- `npm.cmd test`: 25 testes passam.
+- `npm.cmd test`: 28 testes passam.
 - `node tools/versionar.mjs`: gera `.build/public` com os endereços versionados.
 - `npm.cmd run dev`: inicia o servidor local em `http://localhost:8080`.
 
@@ -45,7 +45,7 @@ Os testes e verificações no navegador não substituem a validação final em c
 
 - [x] Criar exercícios que levem o campo harmônico para progressões tocáveis.
 - [x] Permitir montar progressões próprias (até 16 acordes), com progressões prontas e andamento.
-- [ ] Evoluir a visualização de vozes e notas-guia entre acordes.
+- [x] Evoluir a visualização de vozes e notas-guia entre acordes (lista textual na progressão; falta mostrar no braço).
 
 ### 3. Preparar o projeto para outros instrumentos
 
