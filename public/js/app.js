@@ -4,6 +4,8 @@ import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
 import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
+import { forma, diagrama } from "./acordes.js";
+import { exemplo } from "./exemplos.js";
 import { ac, vol, audio, tone, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
@@ -37,8 +39,19 @@ function draw() {
   $("pos").textContent =
     `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${MN[v.mode]}, forma ${i + 1}, ${d ? (d < 0 ? "uma casa para trás" : "uma casa para a frente") : "sem mover a mão"}`;
   const ch = c ? tocando().ch : build(S.base, S.key),
-    hx = ch.map((a) => `<span>${a.n}</span>`).join("");
-  if (hx !== seqHtml) $("seq").innerHTML = seqHtml = hx;
+    hx = ch
+      .map((a) =>
+        S.acordes
+          ? `<span><b>${a.n}</b>${diagrama(forma(a.r, a.q, S.casa))}</span>`
+          : `<span>${a.n}</span>`,
+      )
+      .join("");
+  if (hx !== seqHtml) {
+    $("seq").innerHTML = seqHtml = hx;
+    $("seq").classList.toggle("com-acordes", S.acordes);
+  }
+  $("acordes").setAttribute("aria-pressed", S.acordes);
+  $("acordes").textContent = S.acordes ? "Ocultar acordes" : "Mostrar acordes";
   [...$("seq").children].forEach((e, j) =>
     e.classList.toggle("on", !!c && j === tocando().bar),
   );
@@ -230,6 +243,20 @@ addEventListener("resize", () => {
     pintar();
     small();
   }
+});
+$("acordes").onclick = () => {
+  S.acordes = !S.acordes;
+  draw();
+  save();
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ex]");
+  if (!b) return;
+  stop();
+  draw();
+  const dur = exemplo(b.dataset.ex, +b.dataset.i);
+  b.classList.add("tocando");
+  setTimeout(() => b.classList.remove("tocando"), dur * 1000);
 });
 ligar(draw);
 revelar();

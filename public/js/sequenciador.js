@@ -1,5 +1,6 @@
 // Sequenciador: agenda os passos de cada ritmo e troca acordes e tons.
 import { md } from "./escala.js";
+import { forma, midis } from "./acordes.js";
 import { Q, build } from "./bases.js";
 import { R } from "./ritmos.js";
 import { S } from "./estado.js";
@@ -112,11 +113,9 @@ function step() {
       }
     for (const [s, d] of rr.c)
       if (s === i)
-        Q[c.q]
-          .slice(1)
-          .forEach((x, j) =>
-            keys(52 + md(c.r + x - 4), t + j * 0.006, d * dt, 0.13),
-          );
+        midis(forma(c.r, c.q, S.casa)).forEach((m, j) =>
+          keys(m, t + j * 0.014, d * dt, 0.13),
+        );
     if (i % bt === 0) {
       if (rr.met)
         osc(

@@ -574,3 +574,68 @@ button[aria-pressed="true"] {
 .hero h1 {
   color: transparent;
 }
+
+/* Acordes nas caixinhas, botões de exemplo sonoro */
+.seq.com-acordes span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+}
+.seq.com-acordes b {
+  font-size: 16px;
+}
+.cx {
+  width: min(100%, 56px);
+  height: auto;
+}
+.seq span.on .cx line {
+  stroke: rgba(26, 18, 12, 0.55);
+}
+.seq span.on .cx .pt {
+  fill: #1a120c;
+}
+.seq span.on .cx .rz {
+  fill: #fff;
+  stroke: #1a120c;
+  stroke-width: 1;
+}
+.seq span.on .cx text {
+  fill: #1a120c;
+}
+.apr .ouvir-ex,
+.ex-menor button {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border-color: rgba(255, 176, 32, 0.55);
+  color: var(--ouro);
+  font-size: 14px;
+}
+.apr .ouvir-ex {
+  padding: 0;
+  width: 36px;
+  flex: none;
+}
+.apr > div > span {
+  flex: 1;
+}
+.ouvir-ex.tocando,
+.ex-menor button.tocando {
+  background: linear-gradient(180deg, #ffc24d, #ff9f00);
+  color: #1a120c;
+  border-color: transparent;
+}
+.ex-menor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 18px;
+}
+.ex-menor span {
+  color: var(--soft);
+  font-size: 14px;
+  margin-right: 4px;
+}

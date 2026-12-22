@@ -14,6 +14,7 @@ const D = {
     v_b: 80,
     v_c: 70,
     v_k: 0,
+    acordes: false,
   },
   S = { ...D };
 const save = () => {

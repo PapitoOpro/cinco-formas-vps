@@ -32,6 +32,7 @@
           <div class="pulso" id="pulso" aria-hidden="true">
             <i></i><i></i><i></i><i></i>
           </div>
+          <button id="acordes" aria-pressed="false">Mostrar acordes</button>
           <button id="play" class="go">Tocar base</button>
         </div>
         <svg
@@ -280,6 +281,16 @@
           pedaços das três escalas, e o improviso acompanha.
         </p>
         <div class="men" id="men"></div>
+        <div
+          class="ex-menor"
+          role="group"
+          aria-label="Ouvir as três escalas em Ré menor"
+        >
+          <span>Ouça em Ré menor:</span>
+          <button data-ex="menor" data-i="0">▶ Natural</button>
+          <button data-ex="menor" data-i="1">▶ Harmônica</button>
+          <button data-ex="menor" data-i="2">▶ Melódica</button>
+        </div>
         <p>
           Na base 1-4-1-5, o 1º grau pede a natural, o 4º grau dominante pede a
           melódica e o 5º pede a harmônica. As cinco formas continuam valendo: a
@@ -303,9 +314,25 @@
           </p>
           <div class="apr">
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="guia"
+                data-i="0"
+                aria-label="Ouvir: Dm7 para G7"
+              >
+                ▶
+              </button>
               <span>Dm7 para G7</span><b>Dó, 7ª → <em>Si, 3ª</em></b>
             </div>
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="guia"
+                data-i="1"
+                aria-label="Ouvir: G7 para Cmaj7"
+              >
+                ▶
+              </button>
               <span>G7 para Cmaj7</span><b>Fá, 7ª → <em>Mi, 3ª</em></b>
             </div>
           </div>
@@ -323,18 +350,58 @@
           <p>Sobre Am7, com o alvo em Dó (3ª), casa 5 da corda Sol:</p>
           <div class="apr">
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="alvo"
+                data-i="0"
+                aria-label="Ouvir: Uma por cima"
+              >
+                ▶
+              </button>
               <span>Uma por cima</span><b>6 → <em>5</em></b>
             </div>
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="alvo"
+                data-i="1"
+                aria-label="Ouvir: Uma por baixo"
+              >
+                ▶
+              </button>
               <span>Uma por baixo</span><b>4 → <em>5</em></b>
             </div>
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="alvo"
+                data-i="2"
+                aria-label="Ouvir: Duas por cima"
+              >
+                ▶
+              </button>
               <span>Duas por cima</span><b>7 → 6 → <em>5</em></b>
             </div>
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="alvo"
+                data-i="3"
+                aria-label="Ouvir: Duas por baixo"
+              >
+                ▶
+              </button>
               <span>Duas por baixo</span><b>3 → 4 → <em>5</em></b>
             </div>
             <div>
+              <button
+                class="ouvir-ex"
+                data-ex="alvo"
+                data-i="4"
+                aria-label="Ouvir: Uma por cima, duas por baixo"
+              >
+                ▶
+              </button>
               <span>Uma por cima, duas por baixo</span
               ><b>6 → 3 → 4 → <em>5</em></b>
             </div>
