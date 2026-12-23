@@ -37,7 +37,7 @@ import {
   escolherInstrumento,
   instrumento,
 } from "./instrumentos.js";
-import { ac, vol, audio, tone, piano, click, later } from "./audio.js";
+import { ac, vol, audio, piano, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
 const palcoCtl = iniciarPalco({
@@ -452,7 +452,7 @@ $("penta-formas").onclick = (e) => {
   const seq = [...ns, ...ns.slice(0, -1).reverse()];
   const t0 = ac.currentTime + 0.1;
   const step = 30 / S.bpm;
-  seq.forEach((q, j) => tone(q.m, t0 + j * step, step * 1.3));
+  seq.forEach((q, j) => piano(q.m, t0 + j * step, step * 1.3));
 };
 $("penta-exercicio-bpm").oninput = (e) => {
   $("penta-exercicio-bpm-valor").textContent = e.target.value;
@@ -482,7 +482,7 @@ $("penta-exercicio-tocar").onclick = () => {
   draw();
   sequencia.forEach((q, j) => {
     const t = t0 + j * step;
-    tone(q.m, t, step * 0.9);
+    piano(q.m, t, step * 0.9);
     if (j % 4 === 0) click(t, j === 0 ? 1500 : 1000);
     later(t, () => pintar(q));
   });
@@ -653,12 +653,12 @@ function tocarPentaAplicacao(frase = false, papel = null) {
             (nota) => md(nota.midi - item.acorde.notas[0].midi) !== 7,
           );
     notasAcorde.forEach((nota) =>
-      tone(nota.midi, inicio, compasso * 0.88),
+      piano(nota.midi, inicio, compasso * 0.88, 0.12),
     );
     const notas = frase ? fraseDoCaminho(item) : item.notas;
     const tempos = frase ? ritmo.tempos : notas.map((_, j) => j / 2);
     notas.forEach((nota, j) =>
-      tone(
+      piano(
         nota.midi,
         inicio + tempos[j] * beat,
         beat * (frase ? ritmo.duracao : 0.42),
@@ -734,7 +734,7 @@ function tocarHarmonia(acordes, { passo, duracao, clique = 0, manter = false }) 
   const inicio = ac.currentTime + 0.1;
   acordes.forEach((acorde, i) => {
     const t = inicio + i * passo;
-    acorde.notas.forEach((n) => tone(n.midi, t, duracao));
+    acorde.notas.forEach((n) => piano(n.midi, t, duracao, 0.12));
     if (clique)
       for (let b = 0; b < 4; b++) click(t + b * clique, b === 0 ? 1500 : 1000);
     later(t, () => mostrarAcorde(acorde));
