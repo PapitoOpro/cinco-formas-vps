@@ -211,6 +211,7 @@ button[aria-pressed="true"] {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+  position: relative;
 }
 #pos {
   font-size: 19px;
@@ -754,7 +755,7 @@ button[aria-pressed="true"] {
 .vol-painel {
   position: absolute;
   top: calc(100% + 8px);
-  right: max(5vw, 16px);
+  right: 0;
   z-index: 30;
   display: grid;
   gap: 6px;
