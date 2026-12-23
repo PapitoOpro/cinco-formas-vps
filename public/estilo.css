@@ -301,7 +301,8 @@ button[aria-pressed="true"] {
   align-items: end;
   margin-top: 14px;
 }
-.hero > .in > .ctl {
+.hero > .in > .ctl,
+.palco .ctl {
   padding: 18px;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -995,7 +996,7 @@ button[aria-pressed="true"] {
 #estudo-harmonia,
 #penta-pratica,
 #penta-aplicacao {
-  scroll-margin-top: 76px;
+  scroll-margin-top: 12px;
 }
 .study-module h2 {
   font-size: clamp(32px, 5vw, 52px);
@@ -1374,7 +1375,7 @@ button[aria-pressed="true"] {
   #estudo-maior,
   #estudo-pentatonica,
   #estudo-harmonia {
-    scroll-margin-top: 144px;
+    scroll-margin-top: 12px;
   }
   .site-nav-in {
     flex-wrap: wrap;
@@ -1425,6 +1426,122 @@ button[aria-pressed="true"] {
 @media (prefers-reduced-motion: reduce) {
   .site-nav-cta,
   .home-cta {
+    transition: none;
+  }
+}
+
+/* Painel fixo de prática (palco): fica abaixo da barra em todas as telas de estudo */
+html {
+  scroll-padding-top: calc(var(--nav-h, 64px) + var(--palco-h, 0px) + 8px);
+}
+.palco {
+  position: sticky;
+  top: var(--nav-h, 64px);
+  z-index: 15;
+  padding: 10px max(5vw, 16px) 12px;
+  border-bottom: 1px solid rgba(255, 176, 32, 0.3);
+  background: #0d0a08;
+  box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.9);
+}
+.palco[hidden] {
+  display: none;
+}
+.palco-in {
+  max-width: 1160px;
+  margin: auto;
+  max-height: calc(100dvh - var(--nav-h, 64px) - 24px);
+  overflow-y: auto;
+}
+.palco[data-estado="minimo"] .palco-in {
+  overflow: visible;
+}
+.palco .tons {
+  margin: 0 0 10px;
+}
+.palco .topo {
+  margin-bottom: 10px;
+  gap: 10px 14px;
+}
+.colapsa {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 240ms ease;
+}
+.colapsa > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.palco[data-estado="minimo"] .colapsa {
+  grid-template-rows: 0fr;
+}
+.palco-alterna {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.palco-alterna:hover {
+  border-color: var(--ouro);
+  color: var(--ouro);
+}
+.palco-alterna svg {
+  transition: transform 240ms ease;
+}
+.palco[data-estado="minimo"] .palco-alterna svg {
+  transform: rotate(180deg);
+}
+/* minimizado: uma faixa baixa com o braço, para a página rolar enquanto toca */
+.palco[data-estado="minimo"] .topo {
+  flex-wrap: nowrap;
+  margin-bottom: 6px;
+}
+.palco[data-estado="minimo"] #pos {
+  flex: 1 1 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+}
+.palco[data-estado="minimo"] #acordes {
+  display: none;
+}
+.palco[data-estado="minimo"] #play {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+.palco[data-estado="minimo"] #braco {
+  width: auto;
+  max-width: 100%;
+  max-height: min(22dvh, 150px);
+  margin-inline: auto;
+}
+@media (max-width: 560px) {
+  /* no celular a barra rola junto com a página: só o painel fica fixo */
+  body:has(#palco:not([hidden])) .site-nav {
+    position: static;
+  }
+  .palco {
+    padding: 8px 16px 10px;
+  }
+  .palco[data-estado="minimo"] .pulso,
+  .palco .site-vol span {
+    display: none;
+  }
+  .palco[data-estado="minimo"] .topo {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .colapsa,
+  .palco-alterna svg {
     transition: none;
   }
 }

@@ -31,6 +31,7 @@ import { board, paint, PALCO } from "./braco.js";
 import { revelar } from "./movimento.js";
 import { formasNaRegiao, diagrama, regiao } from "./acordes.js";
 import { exemplo } from "./exemplos.js";
+import { iniciarPalco } from "./palco.js";
 import {
   INSTRUMENTOS,
   escolherInstrumento,
@@ -39,6 +40,11 @@ import {
 import { ac, vol, audio, tone, piano, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
+const palcoCtl = iniciarPalco({
+  nav: document.querySelector(".site-nav"),
+  palco: $("palco"),
+  alterna: $("palco-alterna"),
+});
 let cur = [];
 const HERO_PALETTE = {
   fundo: "#211810",
@@ -131,6 +137,7 @@ function draw() {
   $("casav").textContent = S.casa;
   $("bpmv").textContent = S.bpm;
   $("play").textContent = tocando() ? "Parar" : "Tocar base";
+  palcoCtl.tocando(!!tocando());
   $("play").classList.toggle("rodando", !!tocando());
   pintar();
 }
@@ -142,6 +149,10 @@ const toggle = () => {
   } else play();
 };
 $("play").onclick = toggle;
+$("palco-alterna").onclick = () => {
+  S.palcoMin = palcoCtl.alternar();
+  save();
+};
 addEventListener("keydown", (e) => {
   if (
     e.code === "Space" &&
@@ -804,14 +815,14 @@ function updateView() {
   const studying = currentView === "study";
   $("home-view").hidden = currentView !== "home";
   $("study-view").hidden = !studying;
+  $("palco").hidden = currentView === "home";
+  palcoCtl.medir();
   $("pentatonic-view").hidden = currentView !== "penta";
   $("harmony-view").hidden = currentView !== "harmony";
   if (!hash) return;
   requestAnimationFrame(() => {
-    if (studying) {
-      draw();
-      small();
-    }
+    if (currentView !== "home") draw();
+    if (studying) small();
     if (currentView === "penta") {
       drawPentatonicas();
       drawPentaAplicacao();
@@ -898,6 +909,7 @@ const start = (d) => {
     o = JSON.parse(localStorage.getItem("cf2"));
   } catch {}
   load((d && d.S) || o);
+  palcoCtl.definir(S.palcoMin);
   S.mode = B[S.base].f === (S.mode === "M" ? "M" : "n") ? S.mode : B[S.base].f;
   draw();
   small();

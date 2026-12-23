@@ -35,6 +35,136 @@
     </nav>
 
     <main id="conteudo">
+      <section
+        class="palco hero study-module"
+        id="palco"
+        data-estado="aberto"
+        aria-label="Painel de prática: tom, braço e base"
+        hidden
+      >
+        <div class="palco-in">
+          <div class="colapsa" id="palco-cima"><div>
+        <div class="tons" id="tons" role="group" aria-label="Tom"></div>
+          </div></div>
+        <div class="topo">
+          <p id="pos"></p>
+          <div class="pulso" id="pulso" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <button id="acordes" aria-pressed="false">Mostrar acordes</button>
+          <button
+            type="button"
+            class="site-vol"
+            id="vol-btn"
+            aria-label="Volume dos instrumentos"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="vol-painel"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            <span>Volume</span>
+          </button>
+          <button id="play" class="go">Tocar base</button>
+          <button
+            type="button"
+            class="palco-alterna"
+            id="palco-alterna"
+            aria-expanded="true"
+            aria-controls="palco-cima palco-baixo"
+            aria-label="Recolher painel"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          <div class="vol-painel" id="vol-painel" role="dialog" aria-label="Volume dos instrumentos" hidden>
+            <div class="vol-topo">
+              <b>Volume dos instrumentos</b>
+              <button type="button" id="vol-fechar" aria-label="Fechar">×</button>
+            </div>
+              <label>
+                <span class="vol-linha"><span>Bateria</span><output id="v_dn">25%</output></span>
+                <input type="range" id="v_d" min="0" max="100" value="25" />
+              </label>
+              <label>
+                <span class="vol-linha"><span>Baixo</span><output id="v_bn">20%</output></span>
+                <input type="range" id="v_b" min="0" max="100" value="20" />
+              </label>
+              <label>
+                <span class="vol-linha"><span>Acordes</span><output id="v_cn">65%</output></span>
+                <input type="range" id="v_c" min="0" max="100" value="65" />
+              </label>
+              <label>
+                <span class="vol-linha"><span>Clique</span><output id="v_kn">0%</output></span>
+                <input type="range" id="v_k" min="0" max="100" value="0" />
+              </label>
+            <button type="button" id="vol-padrao">Restaurar padrão</button>
+          </div>
+
+        </div>
+        <svg
+          id="braco"
+          role="img"
+          aria-label="Braço da guitarra com as notas da escala escolhida"
+        ></svg>
+          <div class="colapsa" id="palco-baixo"><div>
+        <div
+          class="seq"
+          id="seq"
+          role="group"
+          aria-label="Acordes da base: toque para ver as formas no dicionário"
+        ></div>
+        <div class="vozes" id="vozes" aria-live="polite"></div>
+        <div class="ctl">
+          <label>Base<select id="base"></select></label>
+          <label>Ritmo<select id="ritmo"></select></label>
+          <label
+            >Mudar de tom<select id="mod">
+              <option value="0">Ficar no mesmo tom</option>
+              <option value="5">Subir em quartas</option>
+              <option value="1">Subir meio tom</option>
+              <option value="2">Subir um tom</option>
+              <option value="r">Tom surpresa</option>
+            </select></label
+          >
+          <label
+            >A cada<select id="cada">
+              <option value="1">1 volta</option>
+              <option value="2">2 voltas</option>
+              <option value="4">4 voltas</option>
+            </select></label
+          >
+          <label
+            ><span>Andamento: <b id="bpmv">90</b> bpm</span
+            ><input type="range" id="bpm" min="40" max="220" value="90"
+          /></label>
+          <div class="duo">
+            <button id="tap">Bater tempo</button
+            ><button id="ouvir">Ouvir escala</button>
+          </div>
+          <label
+            ><span>Indicador na casa <b id="casav">6</b></span
+            ><input type="range" id="casa" min="2" max="10" value="6"
+          /></label>
+          <div class="duo">
+            <label
+              >Escala<select id="modo">
+                <option value="M">Maior</option>
+                <option value="n">Menor natural</option>
+                <option value="h">Menor harmônica</option>
+                <option value="m">Menor melódica</option>
+              </select></label
+            >
+            <label
+              >Bolinhas<select id="rot">
+                <option value="d">Dedo</option>
+                <option value="g">Grau</option>
+                <option value="n">Nota</option>
+              </select></label
+            >
+          </div>
+        </div>
+          </div></div>
+        </div>
+      </section>
       <div id="home-view">
       <section class="home-panel" id="inicio">
         <div class="home-grid">
@@ -133,112 +263,6 @@
           ritmo, e o braço mostra a escala certa a cada acorde, sem tirar a mão
           da região.
         </p>
-        <div class="tons" id="tons" role="group" aria-label="Tom"></div>
-        <div class="topo">
-          <p id="pos"></p>
-          <div class="pulso" id="pulso" aria-hidden="true">
-            <i></i><i></i><i></i><i></i>
-          </div>
-          <button id="acordes" aria-pressed="false">Mostrar acordes</button>
-          <button
-            type="button"
-            class="site-vol"
-            id="vol-btn"
-            aria-label="Volume dos instrumentos"
-            aria-haspopup="dialog"
-            aria-expanded="false"
-            aria-controls="vol-painel"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-            <span>Volume</span>
-          </button>
-          <button id="play" class="go">Tocar base</button>
-          <div class="vol-painel" id="vol-painel" role="dialog" aria-label="Volume dos instrumentos" hidden>
-            <div class="vol-topo">
-              <b>Volume dos instrumentos</b>
-              <button type="button" id="vol-fechar" aria-label="Fechar">×</button>
-            </div>
-              <label>
-                <span class="vol-linha"><span>Bateria</span><output id="v_dn">25%</output></span>
-                <input type="range" id="v_d" min="0" max="100" value="25" />
-              </label>
-              <label>
-                <span class="vol-linha"><span>Baixo</span><output id="v_bn">20%</output></span>
-                <input type="range" id="v_b" min="0" max="100" value="20" />
-              </label>
-              <label>
-                <span class="vol-linha"><span>Acordes</span><output id="v_cn">65%</output></span>
-                <input type="range" id="v_c" min="0" max="100" value="65" />
-              </label>
-              <label>
-                <span class="vol-linha"><span>Clique</span><output id="v_kn">0%</output></span>
-                <input type="range" id="v_k" min="0" max="100" value="0" />
-              </label>
-            <button type="button" id="vol-padrao">Restaurar padrão</button>
-          </div>
-
-        </div>
-        <svg
-          id="braco"
-          role="img"
-          aria-label="Braço da guitarra com as notas da escala escolhida"
-        ></svg>
-        <div
-          class="seq"
-          id="seq"
-          role="group"
-          aria-label="Acordes da base: toque para ver as formas no dicionário"
-        ></div>
-        <div class="vozes" id="vozes" aria-live="polite"></div>
-        <div class="ctl">
-          <label>Base<select id="base"></select></label>
-          <label>Ritmo<select id="ritmo"></select></label>
-          <label
-            >Mudar de tom<select id="mod">
-              <option value="0">Ficar no mesmo tom</option>
-              <option value="5">Subir em quartas</option>
-              <option value="1">Subir meio tom</option>
-              <option value="2">Subir um tom</option>
-              <option value="r">Tom surpresa</option>
-            </select></label
-          >
-          <label
-            >A cada<select id="cada">
-              <option value="1">1 volta</option>
-              <option value="2">2 voltas</option>
-              <option value="4">4 voltas</option>
-            </select></label
-          >
-          <label
-            ><span>Andamento: <b id="bpmv">90</b> bpm</span
-            ><input type="range" id="bpm" min="40" max="220" value="90"
-          /></label>
-          <div class="duo">
-            <button id="tap">Bater tempo</button
-            ><button id="ouvir">Ouvir escala</button>
-          </div>
-          <label
-            ><span>Indicador na casa <b id="casav">6</b></span
-            ><input type="range" id="casa" min="2" max="10" value="6"
-          /></label>
-          <div class="duo">
-            <label
-              >Escala<select id="modo">
-                <option value="M">Maior</option>
-                <option value="n">Menor natural</option>
-                <option value="h">Menor harmônica</option>
-                <option value="m">Menor melódica</option>
-              </select></label
-            >
-            <label
-              >Bolinhas<select id="rot">
-                <option value="d">Dedo</option>
-                <option value="g">Grau</option>
-                <option value="n">Nota</option>
-              </select></label
-            >
-          </div>
-        </div>
         <p style="margin: 10px 0 0; font-size: 14px">
           Corda mais fina em cima, como na tablatura. Dourado é a tônica da
           escala; o anel verde marca a 3ª e a 7ª do acorde, e a faixa dourada é
