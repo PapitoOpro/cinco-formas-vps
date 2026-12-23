@@ -1545,3 +1545,13 @@ html {
     transition: none;
   }
 }
+
+/* tela de harmonia: o painel mostra a escala do tom e o acorde que toca; sem a base */
+#harmonia-tons[hidden] {
+  display: none;
+}
+.palco[data-vista="harmony"] #palco-baixo,
+.palco[data-vista="harmony"] #acordes,
+.palco[data-vista="harmony"] .pulso {
+  display: none;
+}

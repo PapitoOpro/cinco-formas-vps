@@ -50,7 +50,11 @@ let cur = [],
   loPalco = 0,
   formaFixa = null, // forma escolhida pelo exercício; null = a mais próxima da casa
   exercicioAtivo = false,
-  fixaTimer;
+  fixaTimer,
+  ringPalco, // notas do acorde em destaque no braço (anel)
+  acordePalco = null, // acorde que a tela de harmonia mostra no painel
+  progAtiva = false,
+  progTimer;
 const HERO_PALETTE = {
   fundo: "#211810",
   traste: "#9f8c79",
@@ -64,7 +68,7 @@ const HERO_PALETTE = {
   anel: "#35e0c4",
   brilho: "#ffcf70",
 };
-const pintar = (g) => paint(S, curPalco, tocando(), g, loPalco);
+const pintar = (g) => paint(S, curPalco, tocando(), g, loPalco, ringPalco);
 $("tons").innerHTML = KM.map((_, k) => `<button data-k="${k}"></button>`).join(
   "",
 );
@@ -88,9 +92,10 @@ function vozes(ac) {
   if (h !== vozesHtml) $("vozes").innerHTML = vozesHtml = h;
 }
 function draw() {
-  const c = tocando() && tocando().on,
-    ton = c ? tocando().show : S.key,
-    v = c ? { key: c.k, mode: c.m } : S,
+  const harmonia = currentView === "harmony",
+    c = !harmonia && tocando() && tocando().on,
+    ton = harmonia ? harmoniaKey : c ? tocando().show : S.key,
+    v = harmonia ? { key: harmoniaKey, mode: "M" } : c ? { key: c.k, mode: c.m } : S,
     maj = v.mode === "M" ? v.key : md(v.key + 3),
     penta = currentView === "penta",
     pm = v.mode === "M" ? "M" : "n",
@@ -98,8 +103,9 @@ function draw() {
       formaFixa != null
         ? placeForma(formaFixa, maj, S.casa)
         : place(maj, S.casa),
-    f = B[S.base].f;
+    f = harmonia ? "M" : B[S.base].f;
   cur = notes(i, p, v.key, v.mode);
+  ringPalco = harmonia ? acordePalco?.pcs : c && c.gt;
   curPalco = penta ? pentatonica(cur, pm) : cur;
   loPalco = formaFixa != null ? Math.max(0, p - 1) : S.casa - 1;
   if (penta && pentaMode !== (S.mode === "M" ? "M" : "n")) {
@@ -140,7 +146,7 @@ function draw() {
             : "uma casa para a frente"
           : "sem mover a mão";
   $("pos").textContent =
-    `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${escalaTxt}, forma ${i + 1}, ${maoTxt}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
+    `${c ? c.n + ": " : ""}${harmonia && acordePalco ? `${acordePalco.simbolo} (${acordePalco.romano}): ` : ""}${pt(nome(v.key, v.mode))} ${escalaTxt}, forma ${i + 1}, ${maoTxt}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
   const ch = c ? tocando().ch : build(S.base, S.key),
     hx = ch
       .map(
@@ -161,9 +167,14 @@ function draw() {
   mostrarVol();
   $("casav").textContent = S.casa;
   $("bpmv").textContent = S.bpm;
-  $("play").textContent = tocando() ? "Parar" : "Tocar base";
-  palcoCtl.tocando(!!tocando() || exercicioAtivo);
-  $("play").classList.toggle("rodando", !!tocando());
+  const rodando = harmonia ? progAtiva : !!tocando();
+  $("play").textContent = rodando
+    ? "Parar"
+    : harmonia
+      ? "Ouvir progressão"
+      : "Tocar base";
+  palcoCtl.tocando(rodando || (!harmonia && !!tocando()) || exercicioAtivo);
+  $("play").classList.toggle("rodando", rodando);
   pintar();
 }
 const toggle = () => {
@@ -173,7 +184,13 @@ const toggle = () => {
     save();
   } else play();
 };
-$("play").onclick = toggle;
+// na tela de harmonia o botão do painel toca a progressão montada
+const acaoPlay = () => {
+  if (currentView !== "harmony") return toggle();
+  if (progAtiva) pararTudo();
+  else ouvirProgressao();
+};
+$("play").onclick = acaoPlay;
 $("palco-alterna").onclick = () => {
   S.palcoMin = palcoCtl.alternar();
   save();
@@ -184,7 +201,7 @@ addEventListener("keydown", (e) => {
     !e.target.closest("button,select,input,a,summary")
   ) {
     e.preventDefault();
-    toggle();
+    acaoPlay();
   }
 });
 $("ouvir").onclick = () => {
@@ -203,6 +220,13 @@ $("ouvir").onclick = () => {
 $("tons").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (currentView === "harmony") {
+    harmoniaKey = +b.dataset.k;
+    acordePalco = null;
+    drawHarmonia();
+    draw();
+    return;
+  }
   if (tocando() && !tocando().intro) {
     tocando().want = +b.dataset.k;
     draw();
@@ -687,22 +711,55 @@ function drawHarmonia() {
     .join("");
   drawProgressao();
 }
-function ouvirAcordes(acordes) {
+function mostrarAcorde(acorde) {
+  acordePalco = {
+    simbolo: acorde.simbolo,
+    romano: acorde.romano,
+    pcs: [...new Set(acorde.notas.map((n) => md(n.midi)))],
+  };
+  draw();
+}
+function pararTudo() {
+  stop();
+  clearTimeout(progTimer);
+  clearTimeout(fixaTimer);
+  progAtiva = exercicioAtivo = false;
+  formaFixa = acordePalco = null;
+  draw();
+}
+// toca acordes e mostra cada um no painel (anel nas notas do acorde)
+function tocarHarmonia(acordes, { passo, duracao, clique = 0, manter = false }) {
   stop();
   audio(S);
   const inicio = ac.currentTime + 0.1;
-  const duracao = 0.78;
-  acordes.forEach((acorde, i) =>
-    acorde.notas.forEach((nota) =>
-      tone(nota.midi, inicio + i * 0.85, duracao),
-    ),
+  acordes.forEach((acorde, i) => {
+    const t = inicio + i * passo;
+    acorde.notas.forEach((n) => tone(n.midi, t, duracao));
+    if (clique)
+      for (let b = 0; b < 4; b++) click(t + b * clique, b === 0 ? 1500 : 1000);
+    later(t, () => mostrarAcorde(acorde));
+  });
+  progAtiva = acordes.length > 1; // um acorde só não precisa minimizar o painel
+  draw();
+  clearTimeout(progTimer);
+  progTimer = setTimeout(
+    () => {
+      progAtiva = false;
+      if (!manter) acordePalco = null;
+      draw();
+    },
+    (acordes.length * passo + 0.3) * 1000,
   );
 }
+const ouvirAcordes = (acordes, manter = false) =>
+  tocarHarmonia(acordes, { passo: 0.85, duracao: 0.78, manter });
 $("harmonia-tons").onclick = (e) => {
   const b = e.target.closest("[data-tom]");
   if (!b) return;
   harmoniaKey = +b.dataset.tom;
+  acordePalco = null;
   drawHarmonia();
+  draw();
 };
 $("harmonia-formatos").onclick = (e) => {
   const b = e.target.closest("[data-formato]");
@@ -714,7 +771,7 @@ $("harmonia-acordes").onclick = (e) => {
   const b = e.target.closest("[data-harmonia]");
   if (!b) return;
   const acorde = campoHarmonico(harmoniaKey, harmoniaFormato)[+b.dataset.harmonia];
-  if (acorde) ouvirAcordes([acorde]);
+  if (acorde) ouvirAcordes([acorde], true);
 };
 let harmoniaGraus = [1, 4, 5, 1];
 function drawProgressao() {
@@ -791,19 +848,13 @@ $("harmonia-progressao-limpar").onclick = () => {
 $("harmonia-progressao-bpm").oninput = (e) => {
   $("harmonia-progressao-bpm-valor").textContent = e.target.value;
 };
-$("harmonia-progressao-ouvir").onclick = () => {
+function ouvirProgressao() {
   if (!harmoniaGraus.length) return;
-  const acordes = montarProgressao(harmoniaKey, harmoniaFormato, harmoniaGraus);
-  const beat = 60 / +$("harmonia-progressao-bpm").value;
-  stop();
-  audio(S);
-  const inicio = ac.currentTime + 0.1;
-  acordes.forEach((acorde, i) => {
-    const t = inicio + i * 4 * beat;
-    acorde.notas.forEach((n) => tone(n.midi, t, 4 * beat * 0.95));
-    for (let b = 0; b < 4; b++) click(t + b * beat, b === 0 ? 1500 : 1000);
-  });
-};
+  const acordes = montarProgressao(harmoniaKey, harmoniaFormato, harmoniaGraus),
+    beat = 60 / +$("harmonia-progressao-bpm").value;
+  tocarHarmonia(acordes, { passo: 4 * beat, duracao: 4 * beat * 0.95, clique: beat });
+}
+$("harmonia-progressao-ouvir").onclick = ouvirProgressao;
 $("harmonia-exemplo").onclick = () => {
   const acordes = campoHarmonico(harmoniaKey, harmoniaFormato);
   ouvirAcordes([acordes[0], acordes[3], acordes[4], acordes[0]]);
@@ -844,6 +895,7 @@ let currentView =
       : location.hash === "#estudo-harmonia"
         ? "harmony"
         : "home";
+let vistaAnterior = currentView;
 function updateView() {
   const hash = location.hash;
   if (hash === "#estudo-maior") currentView = "study";
@@ -851,6 +903,11 @@ function updateView() {
   else if (hash === "#estudo-harmonia") currentView = "harmony";
   else if (hash === "" || hash === "#inicio" || hash === "#estudos")
     currentView = "home";
+  if (currentView !== vistaAnterior) {
+    vistaAnterior = currentView;
+    pararTudo();
+  }
+  $("palco").dataset.vista = currentView;
   const studying = currentView === "study";
   $("home-view").hidden = currentView !== "home";
   $("study-view").hidden = !studying;
