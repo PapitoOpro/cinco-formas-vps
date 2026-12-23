@@ -118,9 +118,9 @@ const HIT = Object.fromEntries(
     },
   ]),
 );
-const keys = (m, t, d, v) => {
+const keys = (m, t, d, v, dest = bus.c) => {
   d = Math.max(0.12, d);
-  const g = env(t, 0.006, v, d + 0.12, bus.c),
+  const g = env(t, 0.006, v, d + 0.12, dest),
     o = osc("sine", hz(m), t, d + 0.2, g),
     mg = ac.createGain();
   mg.gain.setValueAtTime(hz(m) * 1.4, t);
@@ -131,6 +131,8 @@ const keys = (m, t, d, v) => {
   mg.connect(o.frequency);
   osc("sine", hz(m), t, d + 0.2, mg);
 };
+// nota solta de piano elétrico (mesmo timbre do teclado da base)
+const piano = (m, t, d, v = 0.22) => keys(m, t, d, v, bus.out);
 const bass = (m, t, d, f = 1) => {
   // as amostras vão de Mi1 a Ré#2: toca uma oitava abaixo do sintetizado
   if (notaBaixo(ac, bus.b, m - 12, t, d, 0.8 * f)) return;
@@ -196,6 +198,7 @@ export {
   bass,
   click,
   tone,
+  piano,
   strum,
   later,
   silenciar,

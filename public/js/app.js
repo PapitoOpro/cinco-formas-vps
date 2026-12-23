@@ -36,7 +36,7 @@ import {
   escolherInstrumento,
   instrumento,
 } from "./instrumentos.js";
-import { ac, vol, audio, tone, click, later } from "./audio.js";
+import { ac, vol, audio, tone, piano, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 const $ = (i) => document.getElementById(i);
 let cur = [];
@@ -158,7 +158,7 @@ $("ouvir").onclick = () => {
     t0 = ac.currentTime + 0.1,
     st = 30 / S.bpm;
   sq.forEach((q, i) => {
-    tone(q.m, t0 + i * st, st * 1.3);
+    piano(q.m, t0 + i * st, st * 1.3);
     later(t0 + i * st, () => pintar(q));
   });
   later(t0 + sq.length * st, () => pintar());
