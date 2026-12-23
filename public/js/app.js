@@ -127,6 +127,7 @@ function draw() {
     e.setAttribute("aria-pressed", sel === j);
   });
   for (const k in D) if ($(k)) $(k).value = S[k];
+  mostrarVol();
   $("casav").textContent = S.casa;
   $("bpmv").textContent = S.bpm;
   $("play").textContent = tocando() ? "Parar" : "Tocar base";
@@ -245,15 +246,51 @@ on(
   },
   "oninput",
 );
+const mostrarVol = () => {
+  for (const k of "dbck") $(`v_${k}n`).textContent = `${S["v_" + k]}%`;
+};
 for (const k of "dbck")
   on(
     "v_" + k,
     (v) => {
       S["v_" + k] = +v;
       if (ac) vol(S);
+      mostrarVol();
     },
     "oninput",
   );
+// painel de volume (engrenagem na barra): abre, fecha com Esc, botão ou clique fora
+const painelVol = $("vol-painel"),
+  botaoVol = $("vol-btn"),
+  abrirVol = (abrir) => {
+    painelVol.hidden = !abrir;
+    botaoVol.setAttribute("aria-expanded", String(abrir));
+    if (abrir) $("v_d").focus();
+  };
+botaoVol.onclick = () => abrirVol(painelVol.hidden);
+$("vol-fechar").onclick = () => {
+  abrirVol(false);
+  botaoVol.focus();
+};
+$("vol-padrao").onclick = () => {
+  for (const k of "dbck") {
+    S["v_" + k] = D["v_" + k];
+    $("v_" + k).value = D["v_" + k];
+  }
+  if (ac) vol(S);
+  mostrarVol();
+  save();
+};
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !painelVol.hidden) {
+    abrirVol(false);
+    botaoVol.focus();
+  }
+});
+addEventListener("pointerdown", (e) => {
+  if (!painelVol.hidden && !e.target.closest("#vol-painel, #vol-btn"))
+    abrirVol(false);
+});
 const PRE = [
   { key: 0, base: 0, ritmo: 0, bpm: 60, mod: "0", cada: 1, casa: 6 },
   { key: 7, base: 4, ritmo: 0, bpm: 70, mod: "0", cada: 1 },

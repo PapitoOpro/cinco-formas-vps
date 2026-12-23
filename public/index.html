@@ -24,6 +24,18 @@
           <span>Instrumento</span>
           <select id="instrumento-select"></select>
         </label>
+        <button
+          type="button"
+          class="site-vol"
+          id="vol-btn"
+          aria-label="Volume dos instrumentos"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="vol-painel"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span>Volume</span>
+        </button>
         <div class="site-nav-links">
           <a href="#estudos">Estudos</a>
           <a href="#estudo-maior">Escala maior</a>
@@ -31,6 +43,29 @@
           <a href="#estudo-harmonia">Harmonia</a>
         </div>
         <a class="site-nav-cta" href="#estudo-maior">Começar a estudar</a>
+      </div>
+      <div class="vol-painel" id="vol-painel" role="dialog" aria-label="Volume dos instrumentos" hidden>
+        <div class="vol-topo">
+          <b>Volume dos instrumentos</b>
+          <button type="button" id="vol-fechar" aria-label="Fechar">×</button>
+        </div>
+          <label>
+            <span class="vol-linha"><span>Bateria</span><output id="v_dn">25%</output></span>
+            <input type="range" id="v_d" min="0" max="100" value="25" />
+          </label>
+          <label>
+            <span class="vol-linha"><span>Baixo</span><output id="v_bn">20%</output></span>
+            <input type="range" id="v_b" min="0" max="100" value="20" />
+          </label>
+          <label>
+            <span class="vol-linha"><span>Acordes</span><output id="v_cn">65%</output></span>
+            <input type="range" id="v_c" min="0" max="100" value="65" />
+          </label>
+          <label>
+            <span class="vol-linha"><span>Clique</span><output id="v_kn">0%</output></span>
+            <input type="range" id="v_k" min="0" max="100" value="0" />
+          </label>
+        <button type="button" id="vol-padrao">Restaurar padrão</button>
       </div>
     </nav>
 
@@ -203,35 +238,6 @@
             >
           </div>
         </div>
-        <details class="mix">
-          <summary>Volume de cada instrumento</summary>
-          <div class="ctl" style="margin-top: 0">
-            <label
-              >Bateria<input
-                type="range"
-                id="v_d"
-                min="0"
-                max="100"
-                value="80" /></label
-            ><label
-              >Baixo<input
-                type="range"
-                id="v_b"
-                min="0"
-                max="100"
-                value="80" /></label
-            ><label
-              >Acordes<input
-                type="range"
-                id="v_c"
-                min="0"
-                max="100"
-                value="70" /></label
-            ><label
-              >Clique<input type="range" id="v_k" min="0" max="100" value="0"
-            /></label>
-          </div>
-        </details>
         <p style="margin: 10px 0 0; font-size: 14px">
           Corda mais fina em cima, como na tablatura. Dourado é a tônica da
           escala; o anel verde marca a 3ª e a 7ª do acorde, e a faixa dourada é
