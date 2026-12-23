@@ -1517,11 +1517,11 @@ html {
   padding: 0 18px;
   font-size: 16px;
 }
+/* largura fixa em 100%: o desenho mede o próprio SVG, então ele não pode depender da altura */
 .palco[data-estado="minimo"] #braco {
-  width: auto;
-  max-width: 100%;
-  max-height: min(22dvh, 150px);
-  margin-inline: auto;
+  width: 100%;
+  height: min(22dvh, 150px) !important;
+  border: 0;
 }
 @media (max-width: 560px) {
   /* no celular a barra rola junto com a página: só o painel fica fixo */

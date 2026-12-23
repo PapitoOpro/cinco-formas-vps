@@ -112,12 +112,12 @@ function board(
     if (antes && antes.w === w && antes.lo === lo) transicao(svg, antes, atual);
   }
 }
-function paint(S, cur, pl, g) {
+function paint(S, cur, pl, g, lo = S.casa - 1) {
   const c = pl && pl.on,
     v = c ? { key: c.k, mode: c.m } : S;
   board(document.getElementById("braco"), {
     ns: cur,
-    lo: S.casa - 1,
+    lo,
     n: 7,
     h: 280,
     ring: c && c.gt,

@@ -45,7 +45,12 @@ const palcoCtl = iniciarPalco({
   palco: $("palco"),
   alterna: $("palco-alterna"),
 });
-let cur = [];
+let cur = [],
+  curPalco = [], // notas que o painel mostra (escala, ou pentatônica na tela de pentatônica)
+  loPalco = 0,
+  formaFixa = null, // forma escolhida pelo exercício; null = a mais próxima da casa
+  exercicioAtivo = false,
+  fixaTimer;
 const HERO_PALETTE = {
   fundo: "#211810",
   traste: "#9f8c79",
@@ -59,7 +64,7 @@ const HERO_PALETTE = {
   anel: "#35e0c4",
   brilho: "#ffcf70",
 };
-const pintar = (g) => paint(S, cur, tocando(), g);
+const pintar = (g) => paint(S, curPalco, tocando(), g, loPalco);
 $("tons").innerHTML = KM.map((_, k) => `<button data-k="${k}"></button>`).join(
   "",
 );
@@ -87,9 +92,20 @@ function draw() {
     ton = c ? tocando().show : S.key,
     v = c ? { key: c.k, mode: c.m } : S,
     maj = v.mode === "M" ? v.key : md(v.key + 3),
-    { i, p } = place(maj, S.casa),
+    penta = currentView === "penta",
+    pm = v.mode === "M" ? "M" : "n",
+    { i, p } =
+      formaFixa != null
+        ? placeForma(formaFixa, maj, S.casa)
+        : place(maj, S.casa),
     f = B[S.base].f;
   cur = notes(i, p, v.key, v.mode);
+  curPalco = penta ? pentatonica(cur, pm) : cur;
+  loPalco = formaFixa != null ? Math.max(0, p - 1) : S.casa - 1;
+  if (penta && pentaMode !== (S.mode === "M" ? "M" : "n")) {
+    pentaMode = S.mode === "M" ? "M" : "n";
+    drawPentatonicas();
+  }
   board($("hero-braco"), {
     ns: cur,
     lo: S.casa - 1,
@@ -113,9 +129,18 @@ function draw() {
     b.classList.toggle("pendente", !!tocando() && tocando().want === k);
     b.setAttribute("aria-label", `${b.textContent}, ${pt(n)}${f === "n" ? " menor" : " maior"}`);
   });
-  const d = p - S.casa;
+  const d = p - S.casa,
+    escalaTxt = penta ? `${pm === "M" ? "maior" : "menor"} pentatônica` : MN[v.mode],
+    maoTxt =
+      formaFixa != null
+        ? "exercício"
+        : d
+          ? d < 0
+            ? "uma casa para trás"
+            : "uma casa para a frente"
+          : "sem mover a mão";
   $("pos").textContent =
-    `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${MN[v.mode]}, forma ${i + 1}, ${d ? (d < 0 ? "uma casa para trás" : "uma casa para a frente") : "sem mover a mão"}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
+    `${c ? c.n + ": " : ""}${pt(nome(v.key, v.mode))} ${escalaTxt}, forma ${i + 1}, ${maoTxt}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
   const ch = c ? tocando().ch : build(S.base, S.key),
     hx = ch
       .map(
@@ -137,7 +162,7 @@ function draw() {
   $("casav").textContent = S.casa;
   $("bpmv").textContent = S.bpm;
   $("play").textContent = tocando() ? "Parar" : "Tocar base";
-  palcoCtl.tocando(!!tocando());
+  palcoCtl.tocando(!!tocando() || exercicioAtivo);
   $("play").classList.toggle("rodando", !!tocando());
   pintar();
 }
@@ -166,7 +191,7 @@ $("ouvir").onclick = () => {
   stop();
   draw();
   audio(S);
-  const sq = [...cur, ...cur.slice(0, -1).reverse()],
+  const sq = [...curPalco, ...curPalco.slice(0, -1).reverse()],
     t0 = ac.currentTime + 0.1,
     st = 30 / S.bpm;
   sq.forEach((q, i) => {
@@ -227,7 +252,7 @@ on("base", (v) => {
 on("ritmo", (v) => (S.ritmo = +v));
 on("mod", (v) => (S.mod = v));
 on("cada", (v) => (S.cada = +v));
-on("modo", (v) => {
+const escolherModo = (v) => {
   S.mode = v;
   const f = v === "M" ? "M" : "n";
   if (B[S.base].f !== f) {
@@ -236,7 +261,8 @@ on("modo", (v) => {
     if (tocando()) tocando().novo = 1;
   }
   draw();
-});
+};
+on("modo", escolherModo);
 on("rot", (v) => {
   S.rot = v;
   draw();
@@ -388,8 +414,8 @@ function drawPentatonicas() {
 $("penta-tipo").onclick = (e) => {
   const b = e.target.closest("[data-modo]");
   if (!b || b.dataset.modo === pentaMode) return;
-  pentaMode = b.dataset.modo;
-  drawPentatonicas();
+  escolherModo(b.dataset.modo); // o painel e o tipo de pentatônica andam juntos
+  save();
 };
 $("penta-formas").onclick = (e) => {
   const b = e.target.closest("[data-penta]");
@@ -409,29 +435,42 @@ $("penta-exercicio-bpm").oninput = (e) => {
 };
 $("penta-exercicio-tocar").onclick = () => {
   const i = +$("penta-exercicio-forma").value;
-  const tonica = md(EX[i][0] - (pentaMode === "n" ? 3 : 0));
-  const ns = pentatonica(
-    notes(i, 6, tonica, pentaMode),
-    pentaMode,
-  );
-  const grau = PENTATONICA[pentaMode][+$("penta-exercicio-grau").value];
-  const inicio = ns.findIndex((nota) => md(nota.g) === grau);
-  if (inicio < 0) {
+  stop();
+  audio(S);
+  // o exercício acontece no painel: mesmo tom, forma escolhida, nota acesa a cada batida
+  formaFixa = i;
+  draw();
+  const ns = curPalco,
+    grau = PENTATONICA[pentaMode][+$("penta-exercicio-grau").value],
+    inicio = ns.findIndex((nota) => md(nota.g) === grau);
+  if (inicio < 0 || inicio + 2 >= ns.length) {
+    formaFixa = null;
+    draw();
     $("penta-exercicio-status").textContent =
       "Este grau não aparece na forma escolhida. Selecione outra forma ou grau.";
     return;
   }
   $("penta-exercicio-status").textContent = "";
-  const sequencia = sequenciaVaiTresVoltaUm(ns, inicio);
-  const step = 60 / (+$("penta-exercicio-bpm").value * 4);
-  stop();
-  audio(S);
-  const t0 = ac.currentTime + 0.1;
+  const sequencia = sequenciaVaiTresVoltaUm(ns, inicio),
+    step = 60 / (+$("penta-exercicio-bpm").value * 4),
+    t0 = ac.currentTime + 0.1;
+  exercicioAtivo = true;
+  draw();
   sequencia.forEach((q, j) => {
     const t = t0 + j * step;
     tone(q.m, t, step * 0.9);
     if (j % 4 === 0) click(t, j === 0 ? 1500 : 1000);
+    later(t, () => pintar(q));
   });
+  clearTimeout(fixaTimer);
+  fixaTimer = setTimeout(
+    () => {
+      formaFixa = null;
+      exercicioAtivo = false;
+      draw();
+    },
+    (sequencia.length * step + 0.8) * 1000,
+  );
 };
 let harmoniaKey = 0;
 let harmoniaFormato = "triades";
