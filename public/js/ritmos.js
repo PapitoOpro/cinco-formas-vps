@@ -127,7 +127,6 @@ const R = [
   },
   {
     n: "Swing (jazz)",
-    p: 1, // comping de piano elétrico em vez de violão
     jz: 1, // swing de colcheia que varia com o andamento
     q: 12,
     k: [],

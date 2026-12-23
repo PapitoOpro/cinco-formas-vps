@@ -14,7 +14,6 @@ import {
   osc,
   HIT,
   keys,
-  strum,
   bass,
   click,
   later,
@@ -122,11 +121,7 @@ function step() {
         const ms = midis(formaDaRegiao(c.r, c.q, S.casa, c.k, c.m)),
           tc = qd("c"),
           fc = forca("c", i, bt, rr);
-        if (rr.p) ms.forEach((m, j) => keys(m, tc + j * 0.006, d * dt, 0.1 * fc));
-        else {
-          const baixo = i % (bt % 2 ? bt : bt / 2) === 0; // tempo/contratempo
-          strum(ms.sort((a, b) => a - b), tc, d * dt, 0.3 * fc, baixo, bus.c);
-        }
+        ms.forEach((m, j) => keys(m, tc + j * 0.006, d * dt, 0.1 * fc));
       }
     if (i % bt === 0) {
       if (rr.met)
