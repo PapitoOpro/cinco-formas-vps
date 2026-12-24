@@ -1044,6 +1044,26 @@ button[aria-pressed="true"] {
   gap: 22px 18px;
   margin-top: 22px;
 }
+.penta-tom-seletor {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+  max-width: 620px;
+  margin: 18px 0;
+}
+.penta-tom-seletor label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.penta-tom-seletor select {
+  width: 100%;
+}
+.penta-tom-seletor .nota {
+  margin: 0 0 10px;
+}
 .penta-tom-formas .penta-card {
   padding: 0;
   border: 0;
@@ -1060,6 +1080,15 @@ button[aria-pressed="true"] {
 .penta-tom-formas .penta-card button {
   width: 100%;
   font-size: 14px;
+}
+@media (max-width: 560px) {
+  .penta-tom-seletor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .penta-tom-seletor .nota {
+    margin: 0;
+  }
 }
 #penta-tom-resumo {
   margin-top: 20px;

@@ -9,6 +9,7 @@ import {
   posicoesDaNota,
   sequenciaVaiTresVoltaUm,
   KM,
+  Km,
   pt,
   MN,
   nome,
@@ -112,7 +113,11 @@ function draw() {
     pentaMode = S.mode === "M" ? "M" : "n";
     drawPentatonicas();
   }
-  if (penta) drawPentaTom();
+  if (penta)
+    drawPentaTom(
+      ton,
+      c && tocando().want != null ? tocando().want : null,
+    );
   board($("hero-braco"), {
     ns: cur,
     lo: S.casa - 1,
@@ -228,16 +233,22 @@ $("tons").onclick = (e) => {
     draw();
     return;
   }
-  if (tocando() && !tocando().intro) {
-    tocando().want = +b.dataset.k;
-    draw();
-  } else {
-    S.key = +b.dataset.k;
-    if (tocando()) tocando().ton = tocando().show = S.key;
-    draw();
-  }
-  save();
+  escolherTomMusica(+b.dataset.k);
 };
+function escolherTomMusica(key) {
+  if (!Number.isInteger(key) || key < 0 || key >= KM.length)
+    throw new RangeError(`Tom inválido: ${key}`);
+  if (tocando() && !tocando().intro) {
+    tocando().want = key;
+  } else {
+    S.key = key;
+    if (tocando()) tocando().ton = tocando().show = S.key;
+  }
+  draw();
+  save();
+}
+$("penta-tom-key").onchange = (e) =>
+  escolherTomMusica(Number(e.target.value));
 let taps = [],
   tapTimer;
 $("tap").onclick = () => {
@@ -412,22 +423,33 @@ $("penta-formas").innerHTML = EX.map(
       <button type="button" class="penta-listen" data-penta="${i}">Ouvir forma</button>
     </div>`,
 ).join("");
-let pentaTomCache = "";
-const formaPentaNoTom = (i) => {
-  const { p } = placeForma(i, S.key, S.casa);
+let pentaTomCache = "",
+  pentaTomKey = S.key;
+const formaPentaNoTom = (i, key = pentaTomKey) => {
+  const { p } = placeForma(i, key, S.casa);
   return {
     p,
-    ns: pentatonica(notes(i, p, S.key, pentaMode), pentaMode),
+    ns: pentatonica(notes(i, p, key, pentaMode), pentaMode),
   };
 };
-function drawPentaTom() {
-  const cache = `${S.key}:${pentaMode}:${S.casa}:${$("instrumento-select").value}`;
+function drawPentaTom(key = S.key, nextKey = null) {
+  pentaTomKey = key;
+  const cache = `${key}:${nextKey ?? ""}:${pentaMode}:${S.casa}:${$("instrumento-select").value}`;
   if (cache === pentaTomCache) return;
   pentaTomCache = cache;
-  const nomeEscala = `${pt(nome(S.key, pentaMode))} ${pentaMode === "M" ? "maior" : "menor"}`;
-  $("penta-tom-resumo").textContent = `Tom da música: ${nomeEscala}.`;
+  const nomeEscala = (tom) =>
+    `${pt(nome(tom, pentaMode))} ${pentaMode === "M" ? "maior" : "menor"}`;
+  const resumo = `Tom da música: ${nomeEscala(key)}.`;
+  $("penta-tom-resumo").textContent =
+    nextKey == null
+      ? resumo
+      : `${resumo} Acompanhamento muda para ${nomeEscala(nextKey)} no próximo compasso.`;
+  $("penta-tom-key").innerHTML = (pentaMode === "M" ? KM : Km)
+    .map((nota, tom) => `<option value="${tom}">${pt(nota)}</option>`)
+    .join("");
+  $("penta-tom-key").value = String(nextKey ?? key);
   F.forEach((_, i) => {
-    const { p, ns } = formaPentaNoTom(i);
+    const { p, ns } = formaPentaNoTom(i, key);
     const casas = `${p}–${p + 4}`;
     const svg = $(`penta-tom-f${i}`);
     $("penta-tom-title-" + i).textContent = `Forma ${i + 1} · casas ${casas}`;
@@ -497,7 +519,7 @@ $("penta-formas").onclick = (e) => {
 $("penta-tom-formas").onclick = (e) => {
   const b = e.target.closest("[data-penta-tom]");
   if (!b) return;
-  ouvirPentatonica(formaPentaNoTom(+b.dataset.pentaTom).ns);
+  ouvirPentatonica(formaPentaNoTom(+b.dataset.pentaTom, pentaTomKey).ns);
 };
 function ouvirPentatonica(ns) {
   stop();
