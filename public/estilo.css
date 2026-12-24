@@ -1038,6 +1038,34 @@ button[aria-pressed="true"] {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.035);
 }
+.penta-tom-formas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 22px 18px;
+  margin-top: 22px;
+}
+.penta-tom-formas .penta-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.penta-tom-formas .penta-card h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.penta-tom-formas .penta-card svg {
+  border: 0;
+  border-radius: 8px;
+}
+.penta-tom-formas .penta-card button {
+  width: 100%;
+  font-size: 14px;
+}
+#penta-tom-resumo {
+  margin-top: 20px;
+  color: var(--ouro);
+  font-weight: 700;
+}
 .penta-card h3 {
   margin: 0 0 10px;
   color: var(--ink);

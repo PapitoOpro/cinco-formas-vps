@@ -112,6 +112,7 @@ function draw() {
     pentaMode = S.mode === "M" ? "M" : "n";
     drawPentatonicas();
   }
+  if (penta) drawPentaTom();
   board($("hero-braco"), {
     ns: cur,
     lo: S.casa - 1,
@@ -395,6 +396,14 @@ const small = () =>
     }),
   );
 let pentaMode = "M";
+$("penta-tom-formas").innerHTML = F.map(
+  (_, i) =>
+    `<article class="penta-card">
+      <h3 id="penta-tom-title-${i}"></h3>
+      <svg id="penta-tom-f${i}" role="img"></svg>
+      <button type="button" class="penta-listen" data-penta-tom="${i}">Ouvir forma</button>
+    </article>`,
+).join("");
 $("penta-formas").innerHTML = EX.map(
   (_, i) =>
     `<div class="penta-card">
@@ -403,6 +412,42 @@ $("penta-formas").innerHTML = EX.map(
       <button type="button" class="penta-listen" data-penta="${i}">Ouvir forma</button>
     </div>`,
 ).join("");
+let pentaTomCache = "";
+const formaPentaNoTom = (i) => {
+  const { p } = placeForma(i, S.key, S.casa);
+  return {
+    p,
+    ns: pentatonica(notes(i, p, S.key, pentaMode), pentaMode),
+  };
+};
+function drawPentaTom() {
+  const cache = `${S.key}:${pentaMode}:${S.casa}:${$("instrumento-select").value}`;
+  if (cache === pentaTomCache) return;
+  pentaTomCache = cache;
+  const nomeEscala = `${pt(nome(S.key, pentaMode))} ${pentaMode === "M" ? "maior" : "menor"}`;
+  $("penta-tom-resumo").textContent = `Tom da música: ${nomeEscala}.`;
+  F.forEach((_, i) => {
+    const { p, ns } = formaPentaNoTom(i);
+    const casas = `${p}–${p + 4}`;
+    const svg = $(`penta-tom-f${i}`);
+    $("penta-tom-title-" + i).textContent = `Forma ${i + 1} · casas ${casas}`;
+    svg.setAttribute(
+      "aria-label",
+      `${nomeEscala}, forma ${i + 1}, casas ${p} a ${p + 4}`,
+    );
+    board(svg, {
+      ns,
+      lo: p,
+      n: 5,
+      h: 190,
+      lab: (q) => (q.of >= 4 ? 4 : q.of + 1),
+      pal: PALCO,
+    });
+    $("penta-tom-formas")
+      .querySelector(`[data-penta-tom="${i}"]`)
+      .setAttribute("aria-label", `Ouvir ${nomeEscala}, forma ${i + 1}`);
+  });
+}
 function drawPentatonicas() {
   const menor = pentaMode === "n";
   const graus = menor ? ["1", "♭3", "4", "5", "♭7"] : ["1", "2", "3", "5", "6"];
@@ -447,13 +492,21 @@ $("penta-formas").onclick = (e) => {
   const i = +b.dataset.penta;
   const tonica = md(EX[i][0] - (pentaMode === "n" ? 3 : 0));
   const ns = pentatonica(notes(i, 6, tonica, pentaMode), pentaMode);
+  ouvirPentatonica(ns);
+};
+$("penta-tom-formas").onclick = (e) => {
+  const b = e.target.closest("[data-penta-tom]");
+  if (!b) return;
+  ouvirPentatonica(formaPentaNoTom(+b.dataset.pentaTom).ns);
+};
+function ouvirPentatonica(ns) {
   stop();
   audio(S);
   const seq = [...ns, ...ns.slice(0, -1).reverse()];
   const t0 = ac.currentTime + 0.1;
   const step = 30 / S.bpm;
   seq.forEach((q, j) => piano(q.m, t0 + j * step, step * 1.3));
-};
+}
 $("penta-exercicio-bpm").oninput = (e) => {
   $("penta-exercicio-bpm-valor").textContent = e.target.value;
 };

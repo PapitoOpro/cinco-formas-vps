@@ -5,7 +5,7 @@ Aplicação web em português para aprender teoria musical, visualizar escalas e
 ## Estudos disponíveis
 
 - **Escala maior:** cinco formas na mesma região do braço.
-- **Pentatônica:** formas maior e menor, exercício “vai três, volta um” e aplicação em II–V–I com dois caminhos de frase, três ritmos, notas-alvo e mapas em quatro regiões, com seleção das cinco formas.
+- **Pentatônica:** cinco formas maiores ou menores no tom escolhido, além do exercício “vai três, volta um” e da aplicação em II–V–I com dois caminhos de frase, três ritmos, notas-alvo e mapas em quatro regiões.
 - **Harmonia:** campo harmônico maior em tríades e tétrades, com seleção de tom e reprodução.
 
 ## Rodar localmente

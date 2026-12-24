@@ -567,13 +567,14 @@
           aria-labelledby="pentatonic-title"
         >
           <div class="in">
-            <p class="eyebrow">Estudo de pentatônica</p>
-            <h2 id="pentatonic-title">Cinco desenhos, cinco notas.</h2>
+            <p class="eyebrow">Estudo essencial</p>
+            <h2 id="pentatonic-title">Pentatônica no tom da música</h2>
+            <p id="penta-tom-resumo" aria-live="polite"></p>
             <p>
-              Cada mapa mostra um desenho pentatônico; o título indica sua
-              tônica. Alterne entre maior e menor para comparar os sons. Os
-              números indicam os dedos; “Ouvir forma” toca as notas subindo e
-              descendo.
+              Escolha o tom nos botões fixos acima e selecione Maior ou Menor.
+              As formas acompanham a tonalidade e a posição do indicador; a
+              tônica está realçada, os números mostram os dedos e “Ouvir forma”
+              toca o desenho.
             </p>
             <div
               class="penta-switch"
@@ -589,6 +590,25 @@
               </button>
             </div>
             <p class="penta-graus" id="penta-graus" aria-live="polite"></p>
+            <div
+              class="penta-tom-formas"
+              id="penta-tom-formas"
+              aria-label="Cinco formas da pentatônica no tom selecionado"
+            ></div>
+          </div>
+        </section>
+        <section
+          class="band hero study-module"
+          aria-labelledby="penta-guiada-title"
+        >
+          <div class="in">
+            <p class="eyebrow">Estudo guiado</p>
+            <h2 id="penta-guiada-title">Cinco desenhos, cinco notas.</h2>
+            <p>
+              Estes mapas mantêm as tônicas do estudo guiado. Para ver as cinco
+              formas transpostas para o tom de uma música, use o estudo
+              essencial acima.
+            </p>
             <div class="formas penta-formas" id="penta-formas"></div>
           </div>
         </section>
