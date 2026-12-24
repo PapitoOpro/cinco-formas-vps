@@ -1,0 +1,342 @@
+html.tema-estudio {
+  color-scheme: dark;
+  --bg: #171614;
+  --ink: #eee9df;
+  --soft: #aaa196;
+  --mel: #1d1b18;
+  --line: rgba(235, 227, 215, 0.09);
+  --red: #c39248;
+  --ouro: #c39248;
+  --wood: #211a14;
+  --on: #eae5dd;
+  --inv: #191713;
+  --neck-top: #34271d;
+  --neck-bottom: #211914;
+  --neck-accent-top: #d3a75f;
+  --neck-accent-bottom: #a97835;
+  --neck-fret: #a99e91;
+  --neck-inlay: rgba(238, 233, 223, 0.2);
+  --neck-string: #d8d0c5;
+  --neck-label: #a99e91;
+  --neck-note: #e9e3d8;
+  --neck-note-text: #29231d;
+  --neck-root-text: #211b14;
+  --neck-ring: #7fa79a;
+  --neck-active: #e0bd79;
+  --neck-region: rgba(195, 146, 72, 0.075);
+  --neck-region-edge: rgba(195, 146, 72, 0.28);
+  --neck-halo: #c39248;
+}
+
+html.tema-estudio body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+html.tema-estudio .site-nav {
+  border-color: var(--line);
+  background: rgba(23, 22, 20, 0.94);
+  backdrop-filter: blur(16px);
+}
+
+html.tema-estudio .site-brand {
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+html.tema-estudio .site-nav-links a,
+html.tema-estudio .site-instrumento {
+  color: var(--soft);
+}
+
+html.tema-estudio .site-nav-links a:hover,
+html.tema-estudio .site-nav-links a:focus-visible {
+  color: var(--ink);
+}
+
+html.tema-estudio .site-instrumento select {
+  min-height: 38px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background-color: transparent;
+}
+
+html.tema-estudio .site-nav-cta {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ouro);
+  color: var(--inv);
+  transition: background 160ms ease;
+}
+
+html.tema-estudio .site-nav-cta:hover {
+  border-color: var(--ouro);
+  background: #d0a45e;
+}
+
+html.tema-estudio .palco {
+  border-bottom: 1px solid var(--line);
+  background: rgba(23, 22, 20, 0.98);
+  box-shadow: none;
+}
+
+html.tema-estudio .palco-in {
+  max-width: 1160px;
+}
+
+html.tema-estudio .tons {
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+html.tema-estudio .tons button {
+  min-height: 42px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 550;
+}
+
+html.tema-estudio .tons button:hover {
+  background: rgba(238, 233, 223, 0.055);
+  color: var(--ink);
+}
+
+html.tema-estudio .tons button[aria-pressed="true"] {
+  background: rgba(195, 146, 72, 0.13);
+  color: #d5ad70;
+  box-shadow: inset 0 -2px #c39248;
+}
+
+html.tema-estudio .topo {
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
+html.tema-estudio #pos {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+}
+
+html.tema-estudio .pulso {
+  gap: 6px;
+}
+
+html.tema-estudio .pulso i {
+  width: 10px;
+  height: 10px;
+  border-width: 1px;
+  border-color: rgba(238, 233, 223, 0.3);
+}
+
+html.tema-estudio .pulso i.on {
+  border-color: var(--ouro);
+  background: var(--ouro);
+  box-shadow: none;
+}
+
+html.tema-estudio .palco #acordes,
+html.tema-estudio .palco .site-vol,
+html.tema-estudio .palco .palco-alterna {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft);
+}
+
+html.tema-estudio .palco #acordes:hover,
+html.tema-estudio .palco .site-vol:hover,
+html.tema-estudio .palco .site-vol[aria-expanded="true"],
+html.tema-estudio .palco .palco-alterna:hover {
+  background: rgba(238, 233, 223, 0.055);
+  color: var(--ink);
+}
+
+html.tema-estudio .palco #play {
+  min-width: 142px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ouro);
+  color: var(--inv);
+  font-size: 16px;
+  box-shadow: none;
+}
+
+html.tema-estudio .palco #play:hover {
+  background: #d0a45e;
+}
+
+html.tema-estudio .palco #play.rodando {
+  border: 1px solid rgba(195, 146, 72, 0.55);
+  background: rgba(195, 146, 72, 0.1);
+  color: #d5ad70;
+}
+
+html.tema-estudio #braco {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 20px 42px -30px rgba(0, 0, 0, 0.9);
+}
+
+html.tema-estudio #braco .faixa {
+  stroke-width: 1.25;
+}
+
+html.tema-estudio #braco .halo {
+  filter: none;
+  opacity: 0.22;
+}
+
+html.tema-estudio .seq {
+  gap: 4px;
+  margin: 12px 0 4px;
+}
+
+html.tema-estudio .seq .ac {
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html.tema-estudio .seq .ac:hover {
+  background: rgba(238, 233, 223, 0.045);
+  color: var(--ink);
+}
+
+html.tema-estudio .seq .ac[aria-pressed="true"] {
+  background: rgba(195, 146, 72, 0.1);
+  color: #d5ad70;
+  box-shadow: none;
+}
+
+html.tema-estudio .seq .ac.on,
+html.tema-estudio .seq .ac.on[aria-pressed="true"] {
+  background: rgba(195, 146, 72, 0.13);
+  color: #d5ad70;
+  box-shadow: inset 0 -2px var(--ouro);
+  transform: none;
+}
+
+html.tema-estudio .palco .ctl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin-top: 10px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+html.tema-estudio .ctl label {
+  gap: 5px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html.tema-estudio .ctl b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+html.tema-estudio .ctl select {
+  min-height: 38px;
+  border: 0;
+  border-bottom: 1px solid rgba(235, 227, 215, 0.14);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--ink);
+}
+
+html.tema-estudio .ctl select:hover {
+  border-color: rgba(195, 146, 72, 0.55);
+  background: transparent;
+}
+
+html.tema-estudio .ctl input[type="range"] {
+  accent-color: var(--ouro);
+}
+
+html.tema-estudio .ctl .duo {
+  gap: 8px;
+}
+
+html.tema-estudio .ctl .duo button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(238, 233, 223, 0.045);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+html.tema-estudio .ctl .duo button:hover {
+  background: rgba(195, 146, 72, 0.12);
+  color: #d5ad70;
+}
+
+html.tema-estudio .vol-painel {
+  border-color: var(--line);
+  border-radius: 10px;
+  background: #201e1a;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+html.tema-estudio :focus-visible {
+  outline-color: #d0a45e;
+}
+
+@media (max-width: 760px) {
+  html.tema-estudio .palco .ctl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  html.tema-estudio .site-nav-links {
+    gap: 14px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  html.tema-estudio .site-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.tema-estudio .palco #pos {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+
+  html.tema-estudio .palco .ctl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+
+  html.tema-estudio .seq .ac {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tema-estudio .site-nav-cta {
+    transition: none;
+  }
+}

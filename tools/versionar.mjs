@@ -51,10 +51,14 @@ trocar(
   `<link rel="stylesheet" href="estilo.css?v=${hash(join(ORIGEM, "estilo.css"))}" />`,
 );
 trocar(
+  '<link rel="stylesheet" href="estilo-estudio.css" />',
+  `<link rel="stylesheet" href="estilo-estudio.css?v=${hash(join(ORIGEM, "estilo-estudio.css"))}" />`,
+);
+trocar(
   '<script type="module" src="js/app.js"></script>',
   `${mapa}\n    <script type="module" src="js/app.js?v=${v["js/app.js"]}"></script>`,
 );
 writeFileSync(join(DESTINO, "index.html"), html);
 console.log(
-  `Versionados: ${modulos.length} módulos e estilo.css em ${DESTINO}`,
+  `Versionados: ${modulos.length} módulos e estilos em ${DESTINO}`,
 );

@@ -18,20 +18,20 @@ const CLASSICA = {
 };
 const PALCO = {
   fundo: "url(#madeira)",
-  traste: "#d9cdbf",
-  marca: "rgba(255,255,255,.2)",
-  corda: "#efe4d6",
-  rotulo: "#a89686",
-  nota: "#fbf3e8",
-  notaTxt: "#21150f",
+  traste: "var(--neck-fret, #d9cdbf)",
+  marca: "var(--neck-inlay, rgba(255,255,255,.2))",
+  corda: "var(--neck-string, #efe4d6)",
+  rotulo: "var(--neck-label, #a89686)",
+  nota: "var(--neck-note, #fbf3e8)",
+  notaTxt: "var(--neck-note-text, #21150f)",
   tonica: "url(#ouro)",
-  tonicaTxt: "#21150f",
-  anel: "#35e0c4",
-  brilho: "#ffe08a",
+  tonicaTxt: "var(--neck-root-text, #21150f)",
+  anel: "var(--neck-ring, #35e0c4)",
+  brilho: "var(--neck-active, #ffe08a)",
 };
 const DEFS = `<defs>
-  <linearGradient id="madeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a12"/><stop offset="1" stop-color="#150d09"/></linearGradient>
-  <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff9a00"/></linearGradient>
+  <linearGradient id="madeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--neck-top, #2b1a12)"/><stop offset="1" stop-color="var(--neck-bottom, #150d09)"/></linearGradient>
+  <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--neck-accent-top, #ffd36b)"/><stop offset="1" stop-color="var(--neck-accent-bottom, #ff9a00)"/></linearGradient>
   <filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>`;
 
@@ -74,7 +74,7 @@ function board(
     const a = Math.min(...ns.map((q) => q.f)),
       b = Math.max(...ns.map((q) => q.f));
     reg = { x: x(a) - cw / 2 + 2, w: (b - a + 1) * cw - 4 };
-    o += `<rect class="faixa" x="${reg.x}" y="10" width="${reg.w}" height="${(N - 1) * sy + 24}" rx="14" fill="rgba(255,176,32,.10)" stroke="rgba(255,176,32,.45)" stroke-width="1.5"/>`;
+    o += `<rect class="faixa" x="${reg.x}" y="10" width="${reg.w}" height="${(N - 1) * sy + 24}" rx="14" fill="var(--neck-region, rgba(255,176,32,.10))" stroke="var(--neck-region-edge, rgba(255,176,32,.45))" stroke-width="1.5"/>`;
   }
   for (let i = 0; i <= n; i++)
     o += `<rect x="${x0 + i * cw - 1.5}" y="16" width="3" height="${(N - 1) * sy + 12}" fill="${pal.traste}" opacity="${pal === PALCO ? 0.55 : 1}"/>`;
@@ -96,7 +96,7 @@ function board(
       k = `${q.s}-${q.f}`;
     let g = "";
     if (T && pal === PALCO && glow !== q)
-      g += `<circle class="halo" cx="${cx}" cy="${cy}" r="${r + 3}" fill="#ffb020" opacity=".55" filter="url(#halo)"/>`;
+      g += `<circle class="halo" cx="${cx}" cy="${cy}" r="${r + 3}" fill="var(--neck-halo, #ffb020)" opacity=".55" filter="url(#halo)"/>`;
     if (A)
       g += `<circle class="anel" cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="none" stroke="${pal.anel}" stroke-width="3.5"/>`;
     g += `<circle class="disco" cx="${cx}" cy="${cy}" r="${r}" fill="${glow === q ? pal.brilho : T ? pal.tonica : pal.nota}"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-weight="700" font-size="14" fill="${T && glow !== q ? pal.tonicaTxt : pal.notaTxt}">${lab(q)}</text>`;
