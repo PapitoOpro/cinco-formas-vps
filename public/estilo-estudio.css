@@ -467,6 +467,31 @@ html.tema-estudio .routine-sources a {
   text-underline-offset: 3px;
 }
 
+/* tela média: o nome e o botão ficam em cima, os links descem para a segunda linha */
+@media (min-width: 561px) and (max-width: 1180px) {
+  html.tema-estudio .site-nav-in {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  html.tema-estudio .site-nav-links {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  html.tema-estudio .site-brand {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  html.tema-estudio .site-brand img {
+    width: 22px;
+    height: 24px;
+  }
+}
+
 @media (max-width: 900px) {
   html.tema-estudio .routine-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -715,11 +715,15 @@ button[aria-pressed="true"] {
   text-decoration: none;
 }
 .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   margin-right: auto;
   color: var(--ink);
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 .site-instrumento {
   display: flex;
@@ -874,7 +878,14 @@ button[aria-pressed="true"] {
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 0.98;
+  word-spacing: 0.08em;
   text-wrap: balance;
+}
+.home-frase {
+  display: block;
+}
+.sem-quebra {
+  white-space: nowrap;
 }
 .home-intro {
   max-width: 48ch;

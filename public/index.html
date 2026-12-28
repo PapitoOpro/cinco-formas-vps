@@ -3,15 +3,28 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Estudo musical interativo</title>
+    <title>Workout for Musicians</title>
     <meta
       name="description"
       content="Aprenda teoria musical com o braço, o áudio e treinos interativos para guitarra e violão."
     />
     <meta name="theme-color" content="#171614" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="icon" href="icon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png?v=2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Workout for Musicians" />
+    <meta
+      property="og:description"
+      content="Aprenda teoria musical com o braço, o áudio e treinos interativos para guitarra e violão."
+    />
+    <meta property="og:url" content="https://treino.specialistfin.com.br/" />
+    <meta property="og:image" content="https://treino.specialistfin.com.br/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Workout for Musicians" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="fonte.css" />
     <link rel="stylesheet" href="estilo.css" />
     <link rel="stylesheet" href="estilo-estudio.css" />
@@ -20,7 +33,10 @@
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <nav class="site-nav" aria-label="Navegação principal">
       <div class="site-nav-in">
-        <a class="site-brand" href="#inicio">Estudo musical</a>
+        <a class="site-brand" href="#inicio" lang="en">
+          <img src="logo.svg" alt="" width="30" height="32" />
+          <span>Workout for Musicians</span>
+        </a>
         <label class="site-instrumento">
           <span>Instrumento</span>
           <select id="instrumento-select"></select>
@@ -172,7 +188,10 @@
         <div class="home-grid">
           <div class="home-copy">
             <p class="home-kicker">Guitarra e violão · teoria na prática</p>
-            <h1>Entenda a teoria. Encontre-a no braço.</h1>
+            <h1>
+              <span class="home-frase">Entenda a teoria.</span>
+              <span class="home-frase"><span class="sem-quebra">Encontre-a</span> no braço.</span>
+            </h1>
             <p class="home-intro">
               Explore escalas, ouça como elas soam e pratique com ferramentas
               interativas feitas para o instrumento.

@@ -1,6 +1,6 @@
-# Estudo musical interativo
+# Workout for Musicians
 
-Aplicação web em português para aprender teoria musical, visualizar escalas e acordes no braço e praticar com áudio. O nome definitivo do projeto ainda está em aberto.
+Aplicação web em português para aprender teoria musical, visualizar escalas e acordes no braço e praticar com áudio.
 
 ## Estudos disponíveis
 
