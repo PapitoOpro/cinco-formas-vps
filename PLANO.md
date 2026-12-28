@@ -6,7 +6,7 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 
 ## Estado atual
 
-**Fase atual: ampliar a prática de pentatônica e conectar teoria, fraseado e braço.**
+**Fase atual: suporte inicial a teclado implementado; testes em aparelhos reais seguem na validação final.**
 
 ### Implementado
 
@@ -23,17 +23,18 @@ O nome final ainda está em aberto. O avanço do projeto não depende de feedbac
 - Código separado em módulos JavaScript, CSS externo, service worker e geração de arquivos versionados.
 - Testes automatizados de teoria musical, incluindo verificações nos 12 tons.
 
-### Verificação técnica atual
+### Verificação técnica
 
-- `npm.cmd test`: 34 testes passam.
+- `npm.cmd test`: 62 testes passam.
 - `node tools/versionar.mjs`: gera `.build/public` com os endereços versionados.
 - `npm.cmd run dev`: inicia o servidor local em `http://localhost:8080`.
+- Navegador: mapas e estudos de teclado conferidos em desktop e viewport móvel; setas, notas-alvo, troca entre teclado/guitarra/violão e acionamento do áudio verificados.
 
 Os testes e verificações no navegador não substituem a validação final em celulares e instrumentos reais.
 
 ## O que falta fazer
 
-### 1. Continuar a prática de pentatônica — prioridade atual
+### 1. Continuar a prática de pentatônica
 
 - [x] Permitir escolher regiões e conferir a localização da nota-alvo no mapa.
 - [x] Permitir escolher explicitamente cada uma das cinco formas para praticar as notas-alvo.
@@ -45,9 +46,27 @@ Os testes e verificações no navegador não substituem a validação final em c
 
 - [x] Criar exercícios que levem o campo harmônico para progressões tocáveis.
 - [x] Permitir montar progressões próprias (até 16 acordes), com progressões prontas e andamento.
-- [x] Evoluir a visualização de vozes e notas-guia entre acordes (lista textual na progressão; falta mostrar no braço).
+- [x] Evoluir a visualização de vozes e notas-guia entre acordes (lista textual na progressão e diagrama no braço para guitarra e violão).
 
-### 3. Preparar o projeto para outros instrumentos
+### 3. Incluir teclado e preparar o projeto para outros instrumentos
+
+#### Teclado: escopo e decisões
+
+- **Objetivo:** permitir escolher teclado no seletor e percorrer os estudos atuais com visualização e instruções adequadas ao instrumento.
+- **Abordagem:** teclado será uma visualização própria, não uma configuração de cordas em `instrumentos.js`. Teoria, notas, harmonia e áudio serão compartilhados; o mapa de teclas não dependerá do braço nem dos diagramas de acordes.
+- **MVP:** mapa de pelo menos duas oitavas, com registro selecionável; destacar notas, graus, tônica, notas-alvo e notas dos acordes; permitir ouvir uma tecla pelo áudio já existente.
+- **Conteúdo incluído:** escala maior, pentatônica, aplicação II–V–I, harmonia e rotinas de estudo. Conceitos exclusivos de cordas, como cinco formas e casas, permanecem apenas nos modos guitarra e violão.
+- **Fora do MVP:** entrada por MIDI, permissões para dispositivos externos, dedilhados de piano e novos cursos exclusivos para teclado. O áudio sintetizado existente será reutilizado inicialmente.
+
+#### Etapas de implementação
+
+- [x] Separar a seleção do instrumento da visualização, sem encaminhar teclado para os modelos de cordas; preservar guitarra, violão e escolhas já salvas.
+- [x] Criar um módulo de teclado testável, com teclas brancas e pretas, registro selecionável, identificação de notas/graus e acionamento acessível para ouvir notas.
+- [x] Integrar o mapa aos estudos de escala maior, pentatônica, II–V–I e harmonia, destacando notas relevantes em cada exercício.
+- [x] Adaptar as instruções das rotinas para teclado sem remover as instruções de braço para guitarra e violão.
+- [x] Validar tons, acidentes, oitavas, navegação por teclado, responsividade em navegador, acionamento do áudio e regressões nos estudos existentes; gerar a publicação após os testes.
+
+#### Outros instrumentos
 
 - [x] Separar afinação, número de cordas e regiões do braço em configurações de instrumento: `instrumentos.js` guarda afinação, rótulos, casas, as cinco formas e os moldes de acorde; o desenho do braço, os diagramas e as formas de acorde se ajustam ao número de cordas (testado com um baixo de 4 cordas).
 - [x] Violão cadastrado e escolha de instrumento no menu (a escolha fica guardada e recarrega a página; hoje o violão usa as mesmas formas e moldes da guitarra).
@@ -58,8 +77,8 @@ Os testes e verificações no navegador não substituem a validação final em c
 - [ ] Testar áudio, layout, instalação e uso offline em celulares Android e iPhone.
 - [x] Conferir navegação por teclado, foco visível, contraste e funcionamento com movimento reduzido (auditoria de código e navegador; falta testar com leitor de tela real).
 - [ ] Recolher feedback de pessoas que testarem o site; usar os relatos para priorização, não como condição para continuar desenvolvendo.
-- [ ] Repetir `npm.cmd test` e `node tools/versionar.mjs` antes de preparar uma publicação.
-- [ ] Conferir o cache do service worker e os arquivos gerados antes do deploy.
+- [x] Repetir `npm.cmd test` e `node tools/versionar.mjs` antes de preparar uma publicação.
+- [x] Conferir o cache do service worker e os arquivos gerados antes do deploy.
 
 ## Ideias para depois
 
@@ -84,3 +103,4 @@ Os testes e verificações no navegador não substituem a validação final em c
 - A teoria é testada nos 12 tons quando aplicável.
 - O comportamento existente continua funcionando.
 - A interface funciona em telas pequenas e pode ser usada com teclado.
+- No modo teclado, todos os estudos atuais exibem notas no mapa de teclas e não apresentam instruções específicas de braço ou casas.

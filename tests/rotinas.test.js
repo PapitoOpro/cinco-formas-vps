@@ -16,6 +16,11 @@ test("cada rotina distribui exatamente o tempo anunciado", () => {
       rotina.duracao,
       rotina.id,
     );
+    assert.equal(
+      rotina.passosTeclado.reduce((total, passo) => total + passo.minutos, 0),
+      rotina.duracao,
+      `${rotina.id} no teclado`,
+    );
     assert.match(rotina.aula, /^#estudo-/);
   }
 });

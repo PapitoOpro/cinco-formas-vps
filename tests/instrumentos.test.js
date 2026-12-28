@@ -103,7 +103,13 @@ test("notas aparecem na corda certa no baixo de 4 cordas", async () => {
   assert.match(svg.innerHTML, /data-k="3-2"/);
 });
 
-import { escolherInstrumento, instrumentoEscolhido } from "../public/js/instrumentos.js";
+import {
+  escolherInstrumento,
+  escolherInstrumentoNaInterface,
+  instrumentoEscolhido,
+  instrumentoNaInterface,
+  vistaInstrumentoEscolhida,
+} from "../public/js/instrumentos.js";
 
 const armazenamentoFalso = () => {
   const dados = new Map();
@@ -142,4 +148,21 @@ test("escolha de instrumento: padrão sem armazenamento, grava e ignora valor in
   const quebrado = { getItem: () => { throw new Error("bloqueado"); }, setItem: () => { throw new Error("bloqueado"); } };
   assert.equal(instrumentoEscolhido(quebrado), "guitarra");
   assert.equal(escolherInstrumento("violao", quebrado), "violao");
+});
+
+test("teclado é uma vista separada e preserva o último instrumento de cordas", () => {
+  const arm = armazenamentoFalso();
+  assert.equal(instrumentoNaInterface(arm), "guitarra");
+  assert.equal(escolherInstrumentoNaInterface("teclado", arm), "teclado");
+  assert.equal(vistaInstrumentoEscolhida(arm), "teclado");
+  assert.equal(instrumentoNaInterface(arm), "teclado");
+  assert.equal(instrumentoEscolhido(arm), "guitarra");
+
+  assert.equal(escolherInstrumentoNaInterface("violao", arm), "violao");
+  assert.equal(vistaInstrumentoEscolhida(arm), "cordas");
+  assert.equal(instrumentoNaInterface(arm), "violao");
+  assert.throws(
+    () => escolherInstrumentoNaInterface("banjo", arm),
+    RangeError,
+  );
 });

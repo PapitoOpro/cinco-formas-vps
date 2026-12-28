@@ -5,6 +5,7 @@ const D = {
     key: 0,
     mode: "M",
     casa: 6,
+    tecladoRegistro: 48,
     rot: "d",
     base: 0,
     ritmo: 0,
@@ -31,5 +32,7 @@ const load = (o) => {
   if (!B[S.base]) S.base = 0;
   if (!R[S.ritmo]) S.ritmo = 0;
   if (!rotinaValida(S.rotina)) S.rotina = ROTINA_PADRAO;
+  if (![36, 48, 60, 72].includes(S.tecladoRegistro))
+    S.tecladoRegistro = D.tecladoRegistro;
 };
 export { D, S, save, load };

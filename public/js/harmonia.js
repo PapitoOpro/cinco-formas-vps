@@ -189,22 +189,22 @@ const distancia = (de, para) => ((para - de + 18) % 12) - 6;
 const tipoMovimento = (d) =>
   d === 0 ? "nota comum" : Math.abs(d) === 1 ? "semitom" : Math.abs(d) === 2 ? "tom" : "salto";
 
-// Para cada par de acordes vizinhos, liga cada nota-guia à nota-guia mais próxima do acorde seguinte.
+// Para cada par de acordes vizinhos, leva cada nota-guia a uma nota-guia diferente do
+// acorde seguinte, escolhendo o par que soma o menor movimento.
 export function conducaoDeVozes(acordes) {
   if (!Array.isArray(acordes) || acordes.length < 2) return [];
   return acordes.slice(0, -1).map((atual, i) => {
     const proximo = acordes[i + 1];
-    const destinos = notasGuia(proximo);
+    const origens = notasGuia(atual);
+    const [a, b] = notasGuia(proximo);
+    const custo = (destinos) =>
+      origens.reduce((s, o, j) => s + Math.abs(distancia(o.midi, destinos[j].midi)), 0);
+    const destinos = custo([a, b]) <= custo([b, a]) ? [a, b] : [b, a];
     return {
       de: atual.simbolo,
       para: proximo.simbolo,
-      vozes: notasGuia(atual).map((origem) => {
-        const alvo = destinos.reduce((melhor, d) =>
-          Math.abs(distancia(origem.midi, d.midi)) <
-          Math.abs(distancia(origem.midi, melhor.midi))
-            ? d
-            : melhor,
-        );
+      vozes: origens.map((origem, j) => {
+        const alvo = destinos[j];
         const semitons = distancia(origem.midi, alvo.midi);
         return {
           de: origem.nome,

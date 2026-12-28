@@ -16,7 +16,7 @@ import {
   spell,
   DEG,
 } from "./escala.js";
-import { B, build } from "./bases.js";
+import { B, Q, build } from "./bases.js";
 import {
   campoHarmonico,
   aplicacaoPentatonicaII_V_I,
@@ -26,6 +26,7 @@ import {
   PROGRESSAO_MAX,
   PROGRESSOES_PRONTAS,
 } from "./harmonia.js";
+import { vozesNoBraco, desenharConducao } from "./conducao.js";
 import { R } from "./ritmos.js";
 import { D, S, save, load } from "./estado.js";
 import { board, paint, PALCO } from "./braco.js";
@@ -35,13 +36,17 @@ import { exemplo } from "./exemplos.js";
 import { iniciarPalco } from "./palco.js";
 import {
   INSTRUMENTOS,
-  escolherInstrumento,
+  escolherInstrumentoNaInterface,
+  instrumentoNaInterface,
   instrumento,
+  vistaInstrumentoEscolhida,
 } from "./instrumentos.js";
 import { ac, vol, audio, piano, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
 import { ROTINAS_ESTUDO, rotinaValida } from "./rotinas.js";
+import { desenharTeclado, mapearTeclas } from "./teclado.js";
 const $ = (i) => document.getElementById(i);
+const tecladoAtivo = vistaInstrumentoEscolhida() === "teclado";
 const palcoCtl = iniciarPalco({
   nav: document.querySelector(".site-nav"),
   palco: $("palco"),
@@ -57,6 +62,7 @@ let cur = [],
   acordePalco = null, // acorde que a tela de harmonia mostra no painel
   progAtiva = false,
   progTimer;
+let contextoTeclado = { escala: [], tom: S.key, modo: S.mode, acordePcs: [] };
 const HERO_PALETTE = {
   fundo: "#211810",
   traste: "#9f8c79",
@@ -70,7 +76,22 @@ const HERO_PALETTE = {
   anel: "#35e0c4",
   brilho: "#ffcf70",
 };
-const pintar = (g) => paint(S, curPalco, tocando(), g, loPalco, ringPalco);
+const tocarTecla = (midi) => {
+  audio(S);
+  piano(midi, ac.currentTime + 0.02, 0.65);
+};
+const pintar = (g) => {
+  if (!tecladoAtivo) return paint(S, curPalco, tocando(), g, loPalco, ringPalco);
+  desenharTeclado(
+    $("braco"),
+    mapearTeclas({
+      ...contextoTeclado,
+      inicio: S.tecladoRegistro,
+      ativo: g?.m ?? g?.midi ?? null,
+    }),
+    tocarTecla,
+  );
+};
 $("tons").innerHTML = KM.map((_, k) => `<button data-k="${k}"></button>`).join(
   "",
 );
@@ -87,15 +108,24 @@ let sel = null; // acorde escolhido na barra; null = o painel acompanha a base
 function vozes(ac) {
   let h = "";
   if (S.acordes && ac) {
-    const { lo, hi } = regiao(S.casa, ac.k, ac.m),
-      lista = formasNaRegiao(ac.r, ac.q, lo, hi).slice(0, 6);
-    h = `<p class="vozes-t"><b>${ac.n}</b> nas casas ${lo} a ${hi}</p><div class="vozes-g">${lista.map((f) => `<figure>${diagrama(f)}</figure>`).join("")}</div>`;
+    if (tecladoAtivo) {
+      const notas =
+        currentView === "harmony"
+          ? ac.notas.map((nota) => pt(nota.nome))
+          : Q[ac.q].map((intervalo) => pt(nome(md(ac.r + intervalo), "M")));
+      h = `<p class="vozes-t"><b>${ac.simbolo ?? ac.n}</b> · notas do acorde: ${notas.join(" · ")}</p>`;
+    } else {
+      const { lo, hi } = regiao(S.casa, ac.k, ac.m),
+        lista = formasNaRegiao(ac.r, ac.q, lo, hi).slice(0, 6);
+      h = `<p class="vozes-t"><b>${ac.n}</b> nas casas ${lo} a ${hi}</p><div class="vozes-g">${lista.map((f) => `<figure>${diagrama(f)}</figure>`).join("")}</div>`;
+    }
   }
   if (h !== vozesHtml) $("vozes").innerHTML = vozesHtml = h;
 }
 function draw() {
   const harmonia = currentView === "harmony",
     c = !harmonia && tocando() && tocando().on,
+    ch = c ? tocando().ch : build(S.base, S.key),
     ton = harmonia ? harmoniaKey : c ? tocando().show : S.key,
     v = harmonia ? { key: harmoniaKey, mode: "M" } : c ? { key: c.k, mode: c.m } : S,
     maj = v.mode === "M" ? v.key : md(v.key + 3),
@@ -106,10 +136,33 @@ function draw() {
         ? placeForma(formaFixa, maj, S.casa)
         : place(maj, S.casa),
     f = harmonia ? "M" : B[S.base].f;
+  if (sel != null && sel >= ch.length) sel = null;
+  const acordeAtual = harmonia
+    ? acordePalco
+    : sel != null
+      ? ch[sel]
+      : c || ch[0];
+  const acordeVozes = tecladoAtivo
+    ? acordeAtual
+    : harmonia
+      ? sel != null
+        ? ch[sel]
+        : c || ch[0]
+      : acordeAtual;
   cur = notes(i, p, v.key, v.mode);
-  ringPalco = harmonia ? acordePalco?.pcs : c && c.gt;
+  ringPalco = harmonia
+    ? acordePalco?.pcs
+    : tecladoAtivo && acordeAtual && (c || S.acordes)
+      ? Q[acordeAtual.q].map((intervalo) => md(acordeAtual.r + intervalo))
+      : c && c.gt;
   curPalco = penta ? pentatonica(cur, pm) : cur;
   loPalco = formaFixa != null ? Math.max(0, p - 1) : S.casa - 1;
+  contextoTeclado = {
+    escala: curPalco,
+    tom: v.key,
+    modo: v.mode,
+    acordePcs: ringPalco ?? [],
+  };
   if (penta && pentaMode !== (S.mode === "M" ? "M" : "n")) {
     pentaMode = S.mode === "M" ? "M" : "n";
     drawPentatonicas();
@@ -119,22 +172,38 @@ function draw() {
       ton,
       c && tocando().want != null ? tocando().want : null,
     );
-  board($("hero-braco"), {
-    ns: cur,
-    lo: S.casa - 1,
-    n: 7,
-    h: 250,
-    pal: HERO_PALETTE,
-    faixa: true,
-    lab: (q) =>
-      S.rot === "d"
-        ? q.of >= 4
-          ? 4
-          : q.of + 1
-        : S.rot === "g"
-          ? DEG[v.mode === "M" ? "M" : "x"][q.g]
-          : spell(v.key, v.mode, q.g),
-  });
+  if (tecladoAtivo) {
+    const hero = $("hero-braco");
+    hero.classList.add("teclado-mapa");
+    desenharTeclado(
+      hero,
+      mapearTeclas({
+        ...contextoTeclado,
+        inicio: S.tecladoRegistro,
+        oitavas: 1,
+      }),
+      tocarTecla,
+    );
+    hero.style.width = "100%";
+    hero.style.height = "auto";
+  } else {
+    board($("hero-braco"), {
+      ns: cur,
+      lo: S.casa - 1,
+      n: 7,
+      h: 250,
+      pal: HERO_PALETTE,
+      faixa: true,
+      lab: (q) =>
+        S.rot === "d"
+          ? q.of >= 4
+            ? 4
+            : q.of + 1
+          : S.rot === "g"
+            ? DEG[v.mode === "M" ? "M" : "x"][q.g]
+            : spell(v.key, v.mode, q.g),
+    });
+  }
   [...$("tons").children].forEach((b, k) => {
     const n = nome(k, f);
     b.textContent = n + (f === "n" ? "m" : "");
@@ -144,6 +213,8 @@ function draw() {
   });
   const d = p - S.casa,
     escalaTxt = penta ? `${pm === "M" ? "maior" : "menor"} pentatônica` : MN[v.mode],
+    primeiraOitava = Math.floor(S.tecladoRegistro / 12) - 1,
+    registroTxt = `Dó${primeiraOitava}–Dó${primeiraOitava + 2}`,
     maoTxt =
       formaFixa != null
         ? "exercício"
@@ -152,20 +223,23 @@ function draw() {
             ? "uma casa para trás"
             : "uma casa para a frente"
           : "sem mover a mão";
-  $("pos").textContent =
-    `${c ? c.n + ": " : ""}${harmonia && acordePalco ? `${acordePalco.simbolo} (${acordePalco.romano}): ` : ""}${pt(nome(v.key, v.mode))} ${escalaTxt}, forma ${i + 1}, ${maoTxt}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
-  const ch = c ? tocando().ch : build(S.base, S.key),
-    hx = ch
+  $("pos").textContent = tecladoAtivo
+    ? `${c ? c.n + ": " : ""}${harmonia && acordePalco ? `${acordePalco.simbolo} (${acordePalco.romano}): ` : ""}${pt(nome(v.key, v.mode))} ${escalaTxt}, ${registroTxt}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`
+    : `${c ? c.n + ": " : ""}${harmonia && acordePalco ? `${acordePalco.simbolo} (${acordePalco.romano}): ` : ""}${pt(nome(v.key, v.mode))} ${escalaTxt}, forma ${i + 1}, ${maoTxt}${tocando() && tocando().want != null ? ` · próximo: ${pt(nome(tocando().want, f))}` : ""}`;
+  const hx = ch
       .map(
         (a, j) =>
           `<button type="button" class="ac" data-j="${j}">${a.n}</button>`,
       )
       .join("");
   if (hx !== seqHtml) $("seq").innerHTML = seqHtml = hx;
-  if (sel != null && sel >= ch.length) sel = null;
-  vozes(sel != null ? ch[sel] : c || ch[0]);
+  vozes(acordeVozes);
   $("acordes").setAttribute("aria-pressed", S.acordes);
-  $("acordes").textContent = S.acordes ? "Ocultar acordes" : "Mostrar acordes";
+  $("acordes").textContent = S.acordes
+    ? "Ocultar acordes"
+    : tecladoAtivo
+      ? "Destacar acorde"
+      : "Mostrar acordes";
   [...$("seq").children].forEach((e, j) => {
     e.classList.toggle("on", !!c && j === tocando().bar);
     e.setAttribute("aria-pressed", sel === j);
@@ -215,7 +289,15 @@ $("ouvir").onclick = () => {
   stop();
   draw();
   audio(S);
-  const sq = [...curPalco, ...curPalco.slice(0, -1).reverse()],
+  const notasEscala = tecladoAtivo
+      ? mapearTeclas({
+          ...contextoTeclado,
+          inicio: S.tecladoRegistro,
+        })
+          .filter((tecla) => tecla.escala)
+          .map((tecla) => ({ m: tecla.midi }))
+      : curPalco,
+    sq = [...notasEscala, ...notasEscala.slice(0, -1).reverse()],
     t0 = ac.currentTime + 0.1,
     st = 30 / S.bpm;
   sq.forEach((q, i) => {
@@ -312,6 +394,11 @@ on(
   },
   "oninput",
 );
+on("tecladoRegistro", (v) => {
+  S.tecladoRegistro = +v;
+  draw();
+  if (currentView === "penta") drawPentaAplicacao();
+});
 on(
   "bpm",
   (v) => {
@@ -397,13 +484,17 @@ function atualizarRotina() {
 function montarRotinas() {
   const options = $("routine-options");
   options.innerHTML = ROTINAS_ESTUDO.map(
-    (rotina) => `
+    (rotina) => {
+      const passos = tecladoAtivo
+        ? rotina.passosTeclado ?? rotina.passos
+        : rotina.passos;
+      return `
       <article class="routine-option" data-id="${rotina.id}">
         <p class="routine-duration">${rotina.duracao} <span>minutos</span></p>
         <h3>${rotina.titulo}</h3>
         <p class="routine-summary">${rotina.resumo}</p>
         <ol class="routine-steps">
-          ${rotina.passos
+          ${passos
             .map(
               (passo) => `
                 <li>
@@ -419,7 +510,8 @@ function montarRotinas() {
           <a href="${rotina.aula}">${rotina.nomeAula}</a>
         </div>
       </article>
-    `,
+    `;
+    },
   ).join("");
   options.onclick = (event) => {
     const button = event.target.closest("button[data-rotina]");
@@ -515,7 +607,7 @@ function drawPentaTom(key = S.key, nextKey = null) {
     });
     $("penta-tom-formas")
       .querySelector(`[data-penta-tom="${i}"]`)
-      .setAttribute("aria-label", `Ouvir ${nomeEscala}, forma ${i + 1}`);
+      .setAttribute("aria-label", `Ouvir forma ${i + 1}, ${nomeEscala}`);
   });
 }
 function drawPentatonicas() {
@@ -585,9 +677,16 @@ $("penta-exercicio-tocar").onclick = () => {
   stop();
   audio(S);
   // o exercício acontece no painel: mesmo tom, forma escolhida, nota acesa a cada batida
-  formaFixa = i;
+  formaFixa = tecladoAtivo ? null : i;
   draw();
-  const ns = curPalco,
+  const ns = tecladoAtivo
+      ? mapearTeclas({
+          ...contextoTeclado,
+          inicio: S.tecladoRegistro,
+        })
+          .filter((tecla) => tecla.escala)
+          .map((tecla) => ({ m: tecla.midi, g: tecla.g }))
+      : curPalco,
     grau = PENTATONICA[pentaMode][+$("penta-exercicio-grau").value],
     inicio = ns.findIndex((nota) => md(nota.g) === grau);
   if (inicio < 0 || inicio + 2 >= ns.length) {
@@ -662,7 +761,7 @@ function drawPentaAplicacao() {
         <button
           type="button"
           data-penta-frase="${item.papel}"
-          aria-label="Ouvir frase do ${item.papel} ${item.acorde.simbolo}${item.papel === "V" ? " alterado" : ""}"
+          aria-label="Ouvir frase deste acorde: ${item.papel}, ${item.acorde.simbolo}${item.papel === "V" ? " alterado" : ""}"
         >Ouvir frase deste acorde</button>
         <details class="penta-aplicacao-forma">
           <summary>Ver desenho na região selecionada</summary>
@@ -672,6 +771,34 @@ function drawPentaAplicacao() {
     )
     .join("");
   aplicacao.forEach((item) => {
+    if (tecladoAtivo) {
+      const svg = $(`penta-aplicacao-forma-${item.papel}`),
+        details = svg.closest("details"),
+        alvo = item.frase.at(-1);
+      details.querySelector("summary").textContent = "Ver mapa de teclas";
+      details.addEventListener("toggle", () => {
+        if (!details.open || svg.dataset.drawn) return;
+        const escala = item.notas.map((nota) => ({
+          m: nota.midi,
+          g: md(nota.midi - item.tonica),
+        }));
+        svg.classList.add("teclado-mapa");
+        desenharTeclado(
+          svg,
+          mapearTeclas({
+            escala,
+            tom: item.tonica,
+            modo: item.modo,
+            inicio: S.tecladoRegistro,
+            acordePcs: item.acorde.notas.map((nota) => md(nota.midi)),
+            alvo: alvo.midi,
+          }),
+          tocarTecla,
+        );
+        svg.dataset.drawn = "true";
+      });
+      return;
+    }
     const raizMaior =
       item.modo === "M" ? item.tonica : md(item.tonica + 3);
     const posicao =
@@ -939,6 +1066,22 @@ $("harmonia-acordes").onclick = (e) => {
   if (acorde) ouvirAcordes([acorde], true);
 };
 let harmoniaGraus = [1, 4, 5, 1];
+let passosBraco = [],
+  trocaBraco = 0;
+function drawTrocaBraco() {
+  $("harmonia-braco-trocas")
+    .querySelectorAll("[data-troca]")
+    .forEach((b) => b.setAttribute("aria-pressed", +b.dataset.troca === trocaBraco));
+  $("harmonia-braco-desenho").innerHTML = passosBraco.length
+    ? desenharConducao(passosBraco[trocaBraco])
+    : "";
+}
+$("harmonia-braco-trocas").onclick = (e) => {
+  const b = e.target.closest("[data-troca]");
+  if (!b) return;
+  trocaBraco = +b.dataset.troca;
+  drawTrocaBraco();
+};
 function drawProgressao() {
   const campo = campoHarmonico(harmoniaKey, harmoniaFormato);
   $("harmonia-progressao-add").innerHTML = campo
@@ -978,6 +1121,12 @@ function drawProgressao() {
   $("harmonia-guias-nota").textContent = harmoniaFormato === "setimas"
     ? "Notas-guia: 3ª e 7ª de cada acorde."
     : "Notas-guia: 3ª e 5ª. Com sétima você vê a 3ª e a 7ª, que definem o som do acorde.";
+  passosBraco = tecladoAtivo ? [] : vozesNoBraco(acordes);
+  trocaBraco = Math.min(trocaBraco, Math.max(0, passosBraco.length - 1));
+  $("harmonia-braco-trocas").innerHTML = passosBraco
+    .map((t, i) => `<button type="button" data-troca="${i}">${t.de} → ${t.para}</button>`)
+    .join("");
+  drawTrocaBraco();
   $("harmonia-progressao-ouvir").disabled = !acordes.length;
   $("harmonia-progressao-limpar").disabled = !acordes.length;
 }
@@ -1028,28 +1177,51 @@ $("harmonia-exemplo").onclick = () => {
 (() => {
   const inst = instrumento();
   const select = $("instrumento-select");
-  select.innerHTML = Object.values(INSTRUMENTOS)
-    .map((i) => `<option value="${i.id}">${i.nome}</option>`)
-    .join("");
-  select.value = inst.id;
+  select.innerHTML =
+    Object.values(INSTRUMENTOS)
+      .map((i) => `<option value="${i.id}">${i.nome}</option>`)
+      .join("") +
+    '<option value="teclado">Teclado</option>';
+  select.value = instrumentoNaInterface();
   select.setAttribute("aria-label", "Instrumento");
   select.onchange = () => {
-    escolherInstrumento(select.value);
+    escolherInstrumentoNaInterface(select.value);
     location.reload();
   };
-  document.querySelectorAll("[data-inst]").forEach((el) => {
-    el.textContent = inst[el.dataset.inst];
+  document.documentElement.dataset.instrumentoVista = tecladoAtivo
+    ? "teclado"
+    : "cordas";
+  const textoInst = tecladoAtivo
+    ? { locucao: "no teclado", deInstrumento: "do teclado" }
+    : inst;
+  document.querySelectorAll("[data-cordas-only]").forEach((el) => {
+    el.hidden = tecladoAtivo;
   });
+  document.querySelectorAll("[data-teclado-only]").forEach((el) => {
+    el.hidden = !tecladoAtivo;
+  });
+  document.querySelectorAll("[data-inst]").forEach((el) => {
+    el.textContent = textoInst[el.dataset.inst];
+  });
+  $("tecladoRegistroControl").hidden = !tecladoAtivo;
+  $("palco").setAttribute(
+    "aria-label",
+    `Painel de prática: tom, ${tecladoAtivo ? "teclado" : "braço"} e base`,
+  );
   $("braco").setAttribute(
     "aria-label",
-    `Braço ${inst.deInstrumento} com as notas da escala escolhida`,
+    tecladoAtivo
+      ? "Teclado com as notas e os graus da escala escolhida"
+      : `Braço ${inst.deInstrumento} com as notas da escala escolhida`,
   );
   // o desenho do herói apaga o <title> do SVG; o nome acessível vai direto no elemento
   const hero = $("hero-braco");
   hero.removeAttribute("aria-labelledby");
   hero.setAttribute(
     "aria-label",
-    `Notas da escala no braço ${inst.deInstrumento}, na região escolhida`,
+    tecladoAtivo
+      ? "Teclas destacadas da escala escolhida"
+      : `Notas da escala no braço ${inst.deInstrumento}, na região escolhida`,
   );
 })();
 let currentView =
@@ -1088,7 +1260,7 @@ function updateView() {
   if (!hash) return;
   requestAnimationFrame(() => {
     if (currentView !== "home") draw();
-    if (studying) small();
+    if (studying && !tecladoAtivo) small();
     if (currentView === "penta") {
       drawPentatonicas();
       drawPentaAplicacao();
@@ -1179,7 +1351,7 @@ const start = (d) => {
   palcoCtl.definir(S.palcoMin);
   S.mode = B[S.base].f === (S.mode === "M" ? "M" : "n") ? S.mode : B[S.base].f;
   draw();
-  small();
+  if (!tecladoAtivo) small();
   updateView();
 };
 const hh = window.claude && window.claude.hot;
@@ -1190,7 +1362,7 @@ addEventListener("resize", () => {
   if (innerWidth !== lw) {
     lw = innerWidth;
     pintar();
-    small();
+    if (!tecladoAtivo) small();
   }
 });
 revelar();

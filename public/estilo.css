@@ -15,6 +15,9 @@
   box-sizing: border-box;
   min-width: 0;
 }
+[hidden] {
+  display: none !important;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -261,6 +264,64 @@ button[aria-pressed="true"] {
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9);
+}
+.mapa-scroll,
+.neck-card {
+  overflow-x: auto;
+}
+#braco.teclado-mapa {
+  max-width: none;
+  border-radius: 10px;
+}
+.teclado-mapa .teclado-tecla {
+  cursor: pointer;
+}
+.teclado-mapa .teclado-branca rect {
+  fill: #f2e9dd;
+  stroke: #897665;
+  stroke-width: 1;
+}
+.teclado-mapa .teclado-preta rect {
+  fill: #302219;
+  stroke: #100c09;
+  stroke-width: 1.5;
+}
+.teclado-mapa .teclado-branca .teclado-grau,
+.teclado-mapa .teclado-branca .teclado-nome {
+  fill: #21150f;
+}
+.teclado-mapa .teclado-preta .teclado-grau,
+.teclado-mapa .teclado-preta .teclado-nome {
+  fill: #fff8ed;
+}
+.teclado-mapa .teclado-tecla.teclado-acorde rect {
+  fill: #35e0c4;
+}
+.teclado-mapa .teclado-tecla.teclado-tonica rect {
+  fill: #ffb020;
+}
+.teclado-mapa .teclado-tecla.teclado-alvo rect {
+  fill: #ff8f70;
+}
+.teclado-mapa .teclado-tecla.teclado-ativa rect {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.teclado-mapa .teclado-tecla:focus {
+  outline: none;
+}
+.teclado-mapa .teclado-tecla:focus rect {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.teclado-mapa .teclado-grau {
+  font-size: 11px;
+  font-weight: 750;
+  pointer-events: none;
+}
+.teclado-mapa .teclado-nome {
+  font-size: 9px;
+  pointer-events: none;
 }
 #braco .nt,
 #braco .nt * {
@@ -1219,6 +1280,7 @@ button[aria-pressed="true"] {
 .penta-aplicacao-forma {
   margin-top: 8px;
   border-top: 1px solid var(--line);
+  overflow-x: auto;
 }
 .penta-aplicacao-forma summary {
   display: flex;
@@ -1703,4 +1765,12 @@ html {
 .palco[data-vista="harmony"] #acordes,
 .palco[data-vista="harmony"] .pulso {
   display: none;
+}
+
+.harmonia-braco-desenho {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+.harmonia-braco-desenho svg {
+  display: block;
 }

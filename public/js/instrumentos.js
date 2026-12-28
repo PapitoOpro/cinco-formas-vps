@@ -99,6 +99,7 @@ INSTRUMENTOS.violao = {
 };
 export const INSTRUMENTO_PADRAO = "guitarra";
 const CHAVE_ESCOLHA = "instrumento";
+const CHAVE_VISTA = "instrumento-vista";
 // Só o navegador tem localStorage; no Node o acesso emite aviso, então nem tentamos.
 const armazenamentoDoNavegador = () =>
   typeof document === "undefined" ? undefined : globalThis.localStorage;
@@ -120,6 +121,39 @@ export function escolherInstrumento(id, armazenamento = armazenamentoDoNavegador
     armazenamento?.setItem(CHAVE_ESCOLHA, id);
   } catch {}
   return id;
+}
+
+export function vistaInstrumentoEscolhida(armazenamento = armazenamentoDoNavegador()) {
+  try {
+    return armazenamento?.getItem(CHAVE_VISTA) === "teclado"
+      ? "teclado"
+      : "cordas";
+  } catch {
+    return "cordas";
+  }
+}
+
+export function instrumentoNaInterface(armazenamento = armazenamentoDoNavegador()) {
+  return vistaInstrumentoEscolhida(armazenamento) === "teclado"
+    ? "teclado"
+    : instrumentoEscolhido(armazenamento);
+}
+
+export function escolherInstrumentoNaInterface(
+  id,
+  armazenamento = armazenamentoDoNavegador(),
+) {
+  if (id === "teclado") {
+    try {
+      armazenamento?.setItem(CHAVE_VISTA, id);
+    } catch {}
+    return id;
+  }
+  const instrumento = escolherInstrumento(id, armazenamento);
+  try {
+    armazenamento?.setItem(CHAVE_VISTA, "cordas");
+  } catch {}
+  return instrumento;
 }
 
 export function validarInstrumento(inst) {

@@ -57,7 +57,7 @@
         class="palco hero study-module"
         id="palco"
         data-estado="aberto"
-        aria-label="Painel de prática: tom, braço e base"
+        aria-label="Painel de prática: tom, instrumento e base"
         hidden
       >
         <div class="palco-in">
@@ -118,20 +118,31 @@
           </div>
 
         </div>
-        <svg
-          id="braco"
-          role="img"
-          aria-label="Braço da guitarra com as notas da escala escolhida"
-        ></svg>
+        <div class="mapa-scroll" id="mapa-scroll">
+          <svg
+            id="braco"
+            role="img"
+            aria-label="Braço da guitarra com as notas da escala escolhida"
+          ></svg>
+        </div>
           <div class="colapsa" id="palco-baixo"><div>
         <div
           class="seq"
           id="seq"
           role="group"
-          aria-label="Acordes da base: toque para ver as formas no dicionário"
+          aria-label="Acordes da base: selecione um acorde para ver suas notas no instrumento"
         ></div>
         <div class="vozes" id="vozes" aria-live="polite"></div>
         <div class="ctl">
+          <label id="tecladoRegistroControl" hidden>
+            Registro
+            <select id="tecladoRegistro">
+              <option value="36">Dó 2 a Dó 4</option>
+              <option value="48">Dó 3 a Dó 5</option>
+              <option value="60">Dó 4 a Dó 6</option>
+              <option value="72">Dó 5 a Dó 7</option>
+            </select>
+          </label>
           <label>Base<select id="base"></select></label>
           <label>Ritmo<select id="ritmo"></select></label>
           <label
@@ -158,7 +169,7 @@
             <button id="tap">Bater tempo</button
             ><button id="ouvir">Ouvir escala</button>
           </div>
-          <label
+          <label data-cordas-only
             ><span>Indicador na casa <b id="casav">6</b></span
             ><input type="range" id="casa" min="2" max="10" value="6"
           /></label>
@@ -171,7 +182,7 @@
                 <option value="m">Menor melódica</option>
               </select></label
             >
-            <label
+            <label data-cordas-only
               >Bolinhas<select id="rot">
                 <option value="d">Dedo</option>
                 <option value="g">Grau</option>
@@ -187,10 +198,14 @@
       <section class="home-panel" id="inicio">
         <div class="home-grid">
           <div class="home-copy">
-            <p class="home-kicker">Guitarra e violão · teoria na prática</p>
+            <p class="home-kicker" data-cordas-only>Guitarra e violão · teoria na prática</p>
+            <p class="home-kicker" data-teclado-only hidden>Teclado · teoria na prática</p>
             <h1>
               <span class="home-frase">Entenda a teoria.</span>
-              <span class="home-frase"><span class="sem-quebra">Encontre-a</span> no braço.</span>
+              <span class="home-frase">
+                <span data-cordas-only><span class="sem-quebra">Encontre-a</span> no braço.</span>
+                <span data-teclado-only hidden><span class="sem-quebra">Encontre-a</span> nas teclas.</span>
+              </span>
             </h1>
             <p class="home-intro">
               Explore escalas, ouça como elas soam e pratique com ferramentas
@@ -216,7 +231,8 @@
                 selecionada no estudo.
               </desc>
             </svg>
-            <figcaption>Notas da escala, na região que você escolheu.</figcaption>
+            <figcaption data-cordas-only>Notas da escala, na região que você escolheu.</figcaption>
+            <figcaption data-teclado-only hidden>Prévia de uma oitava; explore duas no mapa dos estudos.</figcaption>
           </figure>
         </div>
       </section>
@@ -236,7 +252,8 @@
               <span class="study-number" aria-hidden="true">01</span>
               <div class="study-copy">
                 <h3>Escala maior</h3>
-                <p>Modelo de cinco formas no braço, com bases, ritmos e exemplos para praticar.</p>
+                <p data-cordas-only>Modelo de cinco formas no braço, com bases, ritmos e exemplos para praticar.</p>
+                <p data-teclado-only hidden>Notas, graus e frases em um mapa de teclas com bases para praticar.</p>
               </div>
               <a class="study-link" href="#estudo-maior">Abrir estudo</a>
               <span class="study-state">Disponível</span>
@@ -245,9 +262,12 @@
               <span class="study-number" aria-hidden="true">02</span>
               <div class="study-copy">
                 <h3>Pentatônica</h3>
-                <p>
+                <p data-cordas-only>
                   Explore os desenhos, pratique deslocamentos e aplique sobre
                   acordes.
+                </p>
+                <p data-teclado-only hidden>
+                  Localize os graus, pratique sequências e aplique sobre acordes.
                 </p>
               </div>
               <a class="study-link" href="#estudo-pentatonica">Abrir estudo</a>
@@ -309,23 +329,35 @@
         <p class="eyebrow">
           Treino de improviso <span data-inst="locucao">na guitarra</span>
         </p>
-        <h2 id="study-title">Escala maior: cinco formas, sem sair da região.</h2>
+        <h2 id="study-title">
+          <span data-cordas-only>Escala maior: cinco formas, sem sair da região.</span>
+          <span data-teclado-only hidden>Escala maior: encontre os graus no teclado.</span>
+        </h2>
 
-        <p>
+        <p data-cordas-only>
           Treine improviso <span data-inst="locucao">na guitarra</span> em qualquer tom. Escolha a base e o
           ritmo, e o braço mostra a escala certa a cada acorde, sem tirar a mão
           da região.
         </p>
-        <p style="margin: 10px 0 0; font-size: 14px">
+        <p data-teclado-only hidden>
+          Treine improviso no teclado em qualquer tom. Escolha a base e o
+          ritmo; o mapa destaca a escala, os graus e as notas do acorde.
+        </p>
+        <p data-cordas-only style="margin: 10px 0 0; font-size: 14px">
           Corda mais fina em cima, como na tablatura. Dourado é a tônica da
           escala; o anel verde marca a 3ª e a 7ª do acorde, e a faixa dourada é
           a região da mão. Trocar de tom com a base tocando vale a partir do
           próximo compasso. A barra de espaço liga e desliga.
         </p>
+        <p data-teclado-only hidden style="margin: 10px 0 0; font-size: 14px">
+          Dourado marca a tônica, verde destaca notas do acorde e coral indica
+          a nota-alvo. Use as setas para navegar pelas teclas e Enter ou espaço
+          para ouvi-las.
+        </p>
       </div>
       </section>
 
-    <section class="band">
+    <section class="band" data-cordas-only>
       <div class="in">
         <h2>As cinco formas nascem do dedo que toca a tônica</h2>
         <p>
@@ -337,7 +369,7 @@
       </div>
     </section>
 
-    <section class="band conta">
+    <section class="band conta" data-cordas-only>
       <div class="in">
         <h2>Por que cinco formas bastam para doze tons</h2>
         <p>
@@ -354,7 +386,7 @@
       </div>
     </section>
 
-    <section class="band">
+    <section class="band" data-cordas-only>
       <div class="in">
         <h2>Plano de quatro semanas, 30 minutos por dia</h2>
         <p>
@@ -431,6 +463,22 @@
       </div>
     </section>
 
+    <section class="band" data-teclado-only hidden>
+      <div class="in">
+        <h2>Plano de quatro semanas no teclado</h2>
+        <p>
+          Divida cada dia em 10 minutos de notas e graus, 15 de aplicação sobre
+          a base e 5 de gravação e escuta.
+        </p>
+        <ol>
+          <li>Semana 1: percorra a escala maior em duas oitavas e diga os graus.</li>
+          <li>Semana 2: mude de tom e encontre a tônica sem interromper a frase.</li>
+          <li>Semana 3: compare as escalas menor natural, harmônica e melódica.</li>
+          <li>Semana 4: improvise sobre II–V–I e termine as frases nas notas-alvo.</li>
+        </ol>
+      </div>
+    </section>
+
     <section class="band mel">
       <div class="in">
         <h2>Para sair da escala e virar música</h2>
@@ -488,11 +536,16 @@
           <button data-ex="menor" data-i="1">▶ Harmônica</button>
           <button data-ex="menor" data-i="2">▶ Melódica</button>
         </div>
-        <p>
+        <p data-cordas-only>
           Na base 1-4-1-5, o 1º grau pede a natural, o 4º grau dominante pede a
           melódica e o 5º pede a harmônica. As cinco formas continuam valendo: a
           menor natural usa o desenho da maior que fica um tom e meio acima. Ré
           menor natural e Fá maior têm as mesmas notas.
+        </p>
+        <p data-teclado-only hidden>
+          Na base 1-4-1-5, o 1º grau pede a natural, o 4º grau dominante pede a
+          melódica e o 5º pede a harmônica. Compare Ré menor e Fá maior no mapa:
+          compartilham as mesmas notas.
         </p>
         <p>
           Para fixar, escolha uma frase de três notas e mude apenas o 7º grau
@@ -544,7 +597,11 @@
             Uma nota estranha soa bem quando resolve no lugar certo. Escolha
             onde parar e chegue por semitom.
           </p>
-          <p>Sobre Am7, com o alvo em Dó (3ª), casa 5 da corda Sol:</p>
+          <p data-cordas-only>Sobre Am7, com o alvo em Dó (3ª), casa 5 da corda Sol:</p>
+          <p data-teclado-only hidden>
+            Sobre Am7, Dó é a terça. Localize a tecla e ouça a aproximação por
+            semitom.
+          </p>
           <div class="apr">
             <div>
               <button
@@ -631,10 +688,14 @@
                 Sincronizado com o acompanhamento no topo.
               </p>
             </div>
-            <p>
+            <p data-cordas-only>
               Selecione Maior ou Menor. As formas acompanham a tonalidade e a
               posição do indicador; a tônica está realçada, os números mostram
               os dedos e “Ouvir forma” toca o desenho.
+            </p>
+            <p data-teclado-only hidden>
+              Selecione Maior ou Menor. O mapa acima destaca as notas da escala,
+              seus graus e a tônica; escolha um registro para explorar as teclas.
             </p>
             <div
               class="penta-switch"
@@ -651,15 +712,21 @@
             </div>
             <p class="penta-graus" id="penta-graus" aria-live="polite"></p>
             <div
+              data-cordas-only
               class="penta-tom-formas"
               id="penta-tom-formas"
               aria-label="Cinco formas da pentatônica no tom selecionado"
             ></div>
+            <p data-teclado-only hidden>
+              As notas da pentatônica aparecem no mapa de teclado acima. A
+              sequência pode ser ouvida tecla por tecla.
+            </p>
           </div>
         </section>
         <section
           class="band hero study-module"
           aria-labelledby="penta-guiada-title"
+          data-cordas-only
         >
           <div class="in">
             <p class="eyebrow">Estudo guiado</p>
@@ -672,33 +739,54 @@
             <div class="formas penta-formas" id="penta-formas"></div>
           </div>
         </section>
+        <section class="band" data-teclado-only hidden>
+          <div class="in">
+            <h2>Pratique os graus da pentatônica</h2>
+            <p>
+              Escolha Maior ou Menor e um grau inicial. O exercício percorre a
+              escala pelo mapa de teclas em vez de usar desenhos de braço.
+            </p>
+          </div>
+        </section>
         <section
           class="band penta-pratica"
           id="penta-pratica"
           aria-labelledby="penta-pratica-title"
         >
           <div class="in">
-            <h2 id="penta-pratica-title">Desloque a sequência pelo desenho</h2>
+            <h2 id="penta-pratica-title">
+              <span data-cordas-only>Desloque a sequência pelo desenho</span>
+              <span data-teclado-only hidden>Pratique a sequência nas teclas</span>
+            </h2>
             <p>
               A sequência toca três notas vizinhas e avança o início uma nota
               por grupo: 1ª–2ª–3ª, depois 2ª–3ª–4ª, depois 3ª–4ª–5ª.
             </p>
             <ol class="penta-passos">
-              <li>
+              <li data-cordas-only>
                 Escolha o tom no painel do topo, Maior ou Menor acima, depois a forma e o grau inicial. A sequência aparece no painel.
+              </li>
+              <li data-teclado-only hidden>
+                Escolha o tom no painel do topo, Maior ou Menor e o grau inicial.
+                A sequência aparece no teclado.
               </li>
               <li>
                 Ajuste o andamento. Cada clique marca um tempo; a sequência
                 toca quatro notas iguais por clique.
               </li>
-              <li>
+              <li data-cordas-only>
                 Pressione “Ouvir sequência” e toque junto com palhetada
                 alternada. O áudio é uma referência; pratique no instrumento e
                 só aumente o andamento quando as notas saírem limpas.
               </li>
+              <li data-teclado-only hidden>
+                Pressione “Ouvir sequência” e toque junto no teclado. O áudio é
+                uma referência; pratique devagar e aumente o andamento quando
+                as notas estiverem claras.
+              </li>
             </ol>
             <div class="penta-exercicio-controles">
-              <label for="penta-exercicio-forma">
+              <label data-cordas-only for="penta-exercicio-forma">
                 Forma para praticar
                 <select id="penta-exercicio-forma">
                   <option value="0">Forma 1</option>
@@ -731,7 +819,10 @@
               </button>
             </div>
             <p class="nota" id="penta-exercicio-status" role="status"></p>
-            <p class="nota">Depois, repita o padrão em outra forma.</p>
+            <p class="nota" data-cordas-only>Depois, repita o padrão em outra forma.</p>
+            <p class="nota" data-teclado-only hidden>
+              Depois, mude o registro e pratique o mesmo padrão novamente.
+            </p>
           </div>
         </section>
         <section
@@ -750,9 +841,12 @@
               cores sugeridas nos cartões são caminhos possíveis, não regras.
             </p>
             <ol class="penta-passos">
-              <li>
+              <li data-cordas-only>
                 Escolha o tom, uma região do braço e a forma. “Automática”
                 escolhe a forma mais próxima da região.
+              </li>
+              <li data-teclado-only hidden>
+                Escolha o tom e o registro do teclado no painel do topo.
               </li>
               <li>
                 Escolha o Caminho A ou B e o ritmo. O andamento é o mesmo do
@@ -763,10 +857,14 @@
                 comparar um acorde por vez. Os cartões mostram as notas e a
                 nota-alvo.
               </li>
-              <li>
+              <li data-cordas-only>
                 Antes de abrir “Ver forma”, tente achar a nota-alvo no
                 instrumento. No mapa, “A” marca esse alvo e os outros números
                 indicam os dedos.
+              </li>
+              <li data-teclado-only hidden>
+                Antes de abrir o mapa, tente localizar a nota-alvo no teclado.
+                A tecla coral marca o alvo da frase.
               </li>
             </ol>
             <div class="penta-aplicacao-controles">
@@ -780,6 +878,7 @@
               <label
                 class="penta-aplicacao-controle"
                 for="penta-aplicacao-regiao"
+                data-cordas-only
               >
                 Região preferida
                 <select id="penta-aplicacao-regiao">
@@ -792,6 +891,7 @@
               <label
                 class="penta-aplicacao-controle"
                 for="penta-aplicacao-forma-select"
+                data-cordas-only
               >
                 Forma pentatônica
                 <select id="penta-aplicacao-forma-select">
@@ -967,6 +1067,12 @@
               <p class="harmonia-rotulo">Condução das notas-guia</p>
               <p id="harmonia-guias-nota"></p>
               <ul class="harmonia-guias" id="harmonia-guias-lista" aria-live="polite"></ul>
+              <div class="harmonia-braco" data-cordas-only>
+                <p class="harmonia-rotulo">No braço</p>
+                <p>Cada voz fica em uma corda. O círculo vazado é a nota de saída; o cheio, a de chegada.</p>
+                <div class="harmonia-botoes" id="harmonia-braco-trocas" role="group" aria-label="Escolha a troca de acordes"></div>
+                <div class="harmonia-braco-desenho" id="harmonia-braco-desenho" tabindex="0" role="group" aria-label="Diagrama do braço" aria-live="polite"></div>
+              </div>
             </div>
             <div class="harmonia-controles">
               <label for="harmonia-progressao-bpm">
