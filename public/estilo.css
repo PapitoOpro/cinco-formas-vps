@@ -706,13 +706,13 @@ button[aria-pressed="true"] {
   display: flex;
   align-items: center;
   gap: 18px;
-  max-width: 1160px;
   min-height: 64px;
-  margin: auto;
-  padding: 8px 5vw;
+  /* conteúdo de até 1160px, alinhado com o resto da página em qualquer largura */
+  padding: 8px max(5vw, calc((100% - 1160px) / 2));
 }
 .site-nav a {
   text-decoration: none;
+  white-space: nowrap;
 }
 .site-brand {
   display: inline-flex;

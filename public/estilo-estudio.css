@@ -480,6 +480,16 @@ html.tema-estudio .routine-sources a {
   }
 }
 
+@media (min-width: 561px) and (max-width: 680px) {
+  html.tema-estudio .site-nav-in {
+    column-gap: 10px;
+  }
+
+  html.tema-estudio .site-instrumento span {
+    display: none;
+  }
+}
+
 @media (max-width: 360px) {
   html.tema-estudio .site-brand {
     gap: 6px;
