@@ -40,6 +40,7 @@ import {
 } from "./instrumentos.js";
 import { ac, vol, audio, piano, click, later } from "./audio.js";
 import { tocando, ligar, stop, play } from "./sequenciador.js";
+import { ROTINAS_ESTUDO, rotinaValida } from "./rotinas.js";
 const $ = (i) => document.getElementById(i);
 const palcoCtl = iniciarPalco({
   nav: document.querySelector(".site-nav"),
@@ -382,6 +383,53 @@ document.querySelectorAll("[data-pre]").forEach(
       $("play").focus({ preventScroll: true });
     }),
 );
+function atualizarRotina() {
+  const rotina = ROTINAS_ESTUDO.find((item) => item.id === S.rotina);
+  if (!rotina) return;
+  $("routine-status").textContent = `Rotina escolhida: ${rotina.titulo} · ${rotina.duracao} minutos`;
+  $("routine-options").querySelectorAll("[data-rotina]").forEach((button) => {
+    const escolhida = button.dataset.rotina === S.rotina;
+    button.setAttribute("aria-pressed", String(escolhida));
+    button.textContent = escolhida ? "Rotina escolhida" : "Escolher rotina";
+    button.closest(".routine-option").classList.toggle("is-selected", escolhida);
+  });
+}
+function montarRotinas() {
+  const options = $("routine-options");
+  options.innerHTML = ROTINAS_ESTUDO.map(
+    (rotina) => `
+      <article class="routine-option" data-id="${rotina.id}">
+        <p class="routine-duration">${rotina.duracao} <span>minutos</span></p>
+        <h3>${rotina.titulo}</h3>
+        <p class="routine-summary">${rotina.resumo}</p>
+        <ol class="routine-steps">
+          ${rotina.passos
+            .map(
+              (passo) => `
+                <li>
+                  <span class="routine-step-time">${passo.minutos} min</span>
+                  <div><h4>${passo.titulo}</h4><p>${passo.descricao}</p></div>
+                </li>
+              `,
+            )
+            .join("")}
+        </ol>
+        <div class="routine-actions">
+          <button type="button" data-rotina="${rotina.id}" aria-pressed="false">Escolher rotina</button>
+          <a href="${rotina.aula}">${rotina.nomeAula}</a>
+        </div>
+      </article>
+    `,
+  ).join("");
+  options.onclick = (event) => {
+    const button = event.target.closest("button[data-rotina]");
+    if (!button || !rotinaValida(button.dataset.rotina)) return;
+    S.rotina = button.dataset.rotina;
+    save();
+    atualizarRotina();
+  };
+  atualizarRotina();
+}
 const CO = ["6ª", "5ª", "4ª"],
   EX = [
     [11, "Si"],
@@ -573,6 +621,7 @@ $("penta-exercicio-tocar").onclick = () => {
 };
 let harmoniaKey = 0;
 let harmoniaFormato = "triades";
+let harmoniaDesafio = null;
 let pentaAplicacaoTom = 0;
 let pentaAplicacaoCasa = 8;
 let pentaAplicacaoForma = "auto";
@@ -785,6 +834,7 @@ function drawHarmonia() {
     })
     .join("");
   drawProgressao();
+  novoDesafioHarmonia();
 }
 function mostrarAcorde(acorde) {
   acordePalco = {
@@ -828,6 +878,36 @@ function tocarHarmonia(acordes, { passo, duracao, clique = 0, manter = false }) 
 }
 const ouvirAcordes = (acordes, manter = false) =>
   tocarHarmonia(acordes, { passo: 0.85, duracao: 0.78, manter });
+function novoDesafioHarmonia() {
+  const campo = campoHarmonico(harmoniaKey, harmoniaFormato).filter((acorde) =>
+    [1, 4, 5].includes(acorde.grau),
+  );
+  harmoniaDesafio = campo[Math.floor(Math.random() * campo.length)];
+  $("harmonia-desafio-resultado").textContent = "";
+  $("harmonia-desafio-respostas")
+    .querySelectorAll("button")
+    .forEach((button) => (button.disabled = false));
+}
+$("harmonia-desafio-ouvir").onclick = () => {
+  if (harmoniaDesafio) ouvirAcordes([harmoniaDesafio]);
+};
+$("harmonia-desafio-novo").onclick = novoDesafioHarmonia;
+$("harmonia-desafio-respostas").onclick = (event) => {
+  const button = event.target.closest("[data-funcao]");
+  if (!button || !harmoniaDesafio || button.disabled) return;
+  const correta = button.dataset.funcao === harmoniaDesafio.funcao;
+  const sentido = {
+    Tônica: "repouso, o lugar de chegada",
+    Subdominante: "afastamento que prepara o movimento",
+    Dominante: "tensão que tende a resolver na tônica",
+  }[harmoniaDesafio.funcao];
+  $("harmonia-desafio-resultado").textContent = correta
+    ? `Isso: ${harmoniaDesafio.simbolo} (${harmoniaDesafio.romano}) sugere ${sentido}.`
+    : `Era ${harmoniaDesafio.simbolo} (${harmoniaDesafio.romano}), ${harmoniaDesafio.funcao.toLowerCase()}: ${sentido}.`;
+  $("harmonia-desafio-respostas")
+    .querySelectorAll("button")
+    .forEach((answer) => (answer.disabled = true));
+};
 $("harmonia-tons").onclick = (e) => {
   const b = e.target.closest("[data-tom]");
   if (!b) return;
@@ -976,7 +1056,12 @@ function updateView() {
   if (hash === "#estudo-maior") currentView = "study";
   else if (hash === "#estudo-pentatonica") currentView = "penta";
   else if (hash === "#estudo-harmonia") currentView = "harmony";
-  else if (hash === "" || hash === "#inicio" || hash === "#estudos")
+  else if (
+    hash === "" ||
+    hash === "#inicio" ||
+    hash === "#estudos" ||
+    hash === "#planos"
+  )
     currentView = "home";
   if (currentView !== vistaAnterior) {
     vistaAnterior = currentView;
@@ -1080,6 +1165,7 @@ const start = (d) => {
     o = JSON.parse(localStorage.getItem("cf2"));
   } catch {}
   load((d && d.S) || o);
+  montarRotinas();
   palcoCtl.definir(S.palcoMin);
   S.mode = B[S.base].f === (S.mode === "M" ? "M" : "n") ? S.mode : B[S.base].f;
   draw();

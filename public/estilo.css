@@ -1273,6 +1273,31 @@ button[aria-pressed="true"] {
   color: var(--ouro);
   font-size: 12px;
 }
+.harmonia-escuta {
+  background: #120d0a;
+}
+.harmonia-escuta > .in > p {
+  max-width: 68ch;
+  color: var(--soft);
+}
+.harmonia-escuta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+.harmonia-desafio-respostas {
+  margin-top: 14px;
+}
+.harmonia-desafio-respostas button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.harmonia-desafio-resultado {
+  min-height: 1.55em;
+  margin: 16px 0 0;
+  color: var(--ouro) !important;
+}
 .harmonia-subdominante .harmonia-funcao {
   border-color: #83b4ff;
   color: #a7ccff;

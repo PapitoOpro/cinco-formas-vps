@@ -27,11 +27,12 @@
         </label>
         <div class="site-nav-links">
           <a href="#estudos">Estudos</a>
+          <a href="#planos">Planos</a>
           <a href="#estudo-maior">Escala maior</a>
           <a href="#estudo-pentatonica">Pentatônica</a>
           <a href="#estudo-harmonia">Harmonia</a>
         </div>
-        <a class="site-nav-cta" href="#estudo-maior">Começar a estudar</a>
+        <a class="site-nav-cta" href="#planos">Escolher rotina</a>
       </div>
     </nav>
 
@@ -176,10 +177,10 @@
               Explore escalas, ouça como elas soam e pratique com ferramentas
               interativas feitas para o instrumento.
             </p>
-            <a class="home-cta" href="#estudo-maior">
-              Começar pela escala maior
+            <a class="home-cta" href="#planos">
+              Escolher uma rotina
             </a>
-            <p class="home-caption">Sem login. No seu ritmo.</p>
+            <p class="home-caption">3, 15 ou 30 minutos. Sem login.</p>
           </div>
 
           <figure class="neck-card">
@@ -243,6 +244,38 @@
               <span class="study-state">Disponível</span>
             </li>
           </ol>
+        </div>
+      </section>
+
+      <section class="routine-section" id="planos" aria-labelledby="routine-title">
+        <div class="routine-in">
+          <header class="routine-heading">
+            <div>
+              <p class="home-kicker">Um caminho que cabe no seu dia</p>
+              <h2 id="routine-title">Estude com intenção. Toque sem se cobrar perfeição.</h2>
+            </div>
+            <p>
+              Escolha uma rotina pelo tempo disponível. Cada etapa tem um foco:
+              entender, experimentar e ouvir o que mudou.
+            </p>
+          </header>
+          <p class="routine-status" id="routine-status" role="status" aria-live="polite"></p>
+          <div class="routine-options" id="routine-options"></div>
+          <aside class="routine-sources" aria-label="Vídeos que inspiraram as rotinas">
+            <h3>Ideias que inspiraram estas rotinas</h3>
+            <a href="https://www.youtube.com/shorts/W9qHpPWRoQs" target="_blank" rel="noopener noreferrer">
+              3 minutos por dia podem melhorar seu improviso?
+            </a>
+            <a href="https://youtube.com/shorts/2QpCL_11Wpw" target="_blank" rel="noopener noreferrer">
+              Praticar não é estudar
+            </a>
+            <a href="https://www.youtube.com/shorts/Crk_Fwicb0o" target="_blank" rel="noopener noreferrer">
+              Não seja tão autocrítico
+            </a>
+            <a href="https://www.youtube.com/watch?v=2kWmPuTb1Lk&amp;list=PLOC6YC_rxljjg4jKSLUfrmMyB16FyutyQ" target="_blank" rel="noopener noreferrer">
+              Dicas para o estudo diário — Nelson Faria
+            </a>
+          </aside>
         </div>
       </section>
 
@@ -834,6 +867,47 @@
               </button>
             </div>
             <div class="harmonia-acordes" id="harmonia-acordes"></div>
+          </div>
+        </section>
+        <section
+          class="band harmonia-escuta"
+          aria-labelledby="harmonia-escuta-titulo"
+        >
+          <div class="in">
+            <h2 id="harmonia-escuta-titulo">Treine o ouvido: qual é a função?</h2>
+            <p>
+              Comece pelos acordes I, IV e V. Ouça e identifique o papel de cada
+              um no caminho harmônico: repouso, preparação ou tensão. A mesma
+              nota pode ganhar outro sentido conforme a harmonia ao redor.
+            </p>
+            <div class="harmonia-escuta-acoes">
+              <button type="button" id="harmonia-desafio-ouvir">
+                Ouvir acorde
+              </button>
+              <button type="button" id="harmonia-desafio-novo">
+                Novo acorde
+              </button>
+            </div>
+            <div
+              class="harmonia-botoes harmonia-desafio-respostas"
+              id="harmonia-desafio-respostas"
+              role="group"
+              aria-label="Escolha a função harmônica que ouviu"
+            >
+              <button type="button" data-funcao="Tônica">Tônica · repouso</button>
+              <button type="button" data-funcao="Subdominante">
+                Subdominante · preparação
+              </button>
+              <button type="button" data-funcao="Dominante">
+                Dominante · tensão
+              </button>
+            </div>
+            <p
+              class="harmonia-desafio-resultado"
+              id="harmonia-desafio-resultado"
+              role="status"
+              aria-live="polite"
+            ></p>
           </div>
         </section>
         <section

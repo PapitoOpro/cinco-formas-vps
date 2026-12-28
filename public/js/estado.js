@@ -1,5 +1,6 @@
 import { B } from "./bases.js";
 import { R } from "./ritmos.js";
+import { ROTINA_PADRAO, rotinaValida } from "./rotinas.js";
 const D = {
     key: 0,
     mode: "M",
@@ -16,6 +17,7 @@ const D = {
     v_k: 0,
     acordes: false,
     palcoMin: false,
+    rotina: ROTINA_PADRAO,
   },
   S = { ...D };
 const save = () => {
@@ -28,5 +30,6 @@ const load = (o) => {
   for (const k in D) if (typeof o[k] === typeof D[k]) S[k] = o[k];
   if (!B[S.base]) S.base = 0;
   if (!R[S.ritmo]) S.ritmo = 0;
+  if (!rotinaValida(S.rotina)) S.rotina = ROTINA_PADRAO;
 };
 export { D, S, save, load };

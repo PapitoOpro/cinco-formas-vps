@@ -301,7 +301,184 @@ html.tema-estudio :focus-visible {
   outline-color: #d0a45e;
 }
 
+html.tema-estudio .routine-section {
+  padding: clamp(48px, 7vw, 84px) max(5vw, 16px);
+  border-bottom: 1px solid var(--line);
+  background: #1d1b18;
+}
+
+html.tema-estudio .routine-in {
+  max-width: 1160px;
+  margin: auto;
+}
+
+html.tema-estudio .routine-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.6fr);
+  align-items: end;
+  gap: 28px 64px;
+  margin-bottom: 34px;
+}
+
+html.tema-estudio .routine-heading h2 {
+  max-width: 18ch;
+  margin-bottom: 0;
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.04em;
+}
+
+html.tema-estudio .routine-heading > p {
+  margin-bottom: 3px;
+  color: var(--soft);
+}
+
+html.tema-estudio .routine-status {
+  min-height: 1.5em;
+  margin: 0 0 12px;
+  color: #d5ad70;
+  font-size: 14px;
+}
+
+html.tema-estudio .routine-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+html.tema-estudio .routine-option {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 18px 16px;
+  border-top: 2px solid rgba(238, 233, 223, 0.16);
+  background: rgba(10, 9, 8, 0.18);
+}
+
+html.tema-estudio .routine-option.is-selected {
+  border-color: var(--ouro);
+  background: rgba(195, 146, 72, 0.07);
+}
+
+html.tema-estudio .routine-duration {
+  margin: 0 0 15px;
+  color: var(--ouro);
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+html.tema-estudio .routine-duration span {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+html.tema-estudio .routine-option h3 {
+  margin-bottom: 7px;
+  font-size: 20px;
+}
+
+html.tema-estudio .routine-summary {
+  min-height: 3.1em;
+  margin-bottom: 20px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+html.tema-estudio .routine-steps {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+html.tema-estudio .routine-steps li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+html.tema-estudio .routine-step-time {
+  padding-top: 2px;
+  color: #d5ad70;
+  font-size: 12px;
+}
+
+html.tema-estudio .routine-steps h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+html.tema-estudio .routine-steps p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+html.tema-estudio .routine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: auto;
+}
+
+html.tema-estudio .routine-actions button {
+  min-height: 40px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+html.tema-estudio .routine-actions button[aria-pressed="true"] {
+  border-color: var(--ouro);
+  background: var(--ouro);
+  color: var(--inv);
+  box-shadow: none;
+}
+
+html.tema-estudio .routine-actions a {
+  color: #d5ad70;
+  font-size: 14px;
+}
+
+html.tema-estudio .routine-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 22px;
+  margin-top: 42px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+html.tema-estudio .routine-sources h3 {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+html.tema-estudio .routine-sources a {
+  color: #d5ad70;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  html.tema-estudio .routine-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
+  html.tema-estudio .routine-heading {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
   html.tema-estudio .palco .ctl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 18px;
@@ -309,11 +486,26 @@ html.tema-estudio :focus-visible {
 }
 
 @media (max-width: 560px) {
+  html.tema-estudio .routine-options {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  html.tema-estudio .routine-option {
+    padding-inline: 14px;
+  }
+
   html.tema-estudio .site-nav-links {
     gap: 14px;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+
+  html.tema-estudio .site-nav-links a {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   html.tema-estudio .site-nav-links::-webkit-scrollbar {
