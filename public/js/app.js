@@ -852,9 +852,14 @@ function pararTudo() {
   formaFixa = acordePalco = null;
   draw();
 }
-// toca acordes e mostra cada um no painel (anel nas notas do acorde)
-function tocarHarmonia(acordes, { passo, duracao, clique = 0, manter = false }) {
+// toca acordes e mostra cada um no painel (anel nas notas do acorde);
+// com mostrar = false só toca, para o treino de ouvido não entregar a resposta
+function tocarHarmonia(
+  acordes,
+  { passo, duracao, clique = 0, manter = false, mostrar = true },
+) {
   stop();
+  if (!mostrar) acordePalco = null;
   audio(S);
   const inicio = ac.currentTime + 0.1;
   acordes.forEach((acorde, i) => {
@@ -862,7 +867,7 @@ function tocarHarmonia(acordes, { passo, duracao, clique = 0, manter = false }) 
     acorde.notas.forEach((n) => piano(n.midi, t, duracao, 0.12));
     if (clique)
       for (let b = 0; b < 4; b++) click(t + b * clique, b === 0 ? 1500 : 1000);
-    later(t, () => mostrarAcorde(acorde));
+    if (mostrar) later(t, () => mostrarAcorde(acorde));
   });
   progAtiva = acordes.length > 1; // um acorde só não precisa minimizar o painel
   draw();
@@ -889,7 +894,12 @@ function novoDesafioHarmonia() {
     .forEach((button) => (button.disabled = false));
 }
 $("harmonia-desafio-ouvir").onclick = () => {
-  if (harmoniaDesafio) ouvirAcordes([harmoniaDesafio]);
+  if (harmoniaDesafio)
+    tocarHarmonia([harmoniaDesafio], {
+      passo: 0.85,
+      duracao: 0.78,
+      mostrar: false,
+    });
 };
 $("harmonia-desafio-novo").onclick = novoDesafioHarmonia;
 $("harmonia-desafio-respostas").onclick = (event) => {
