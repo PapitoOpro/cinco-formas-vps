@@ -1421,14 +1421,15 @@ button[aria-pressed="true"] {
   color: var(--soft);
 }
 .site-footer {
-  padding: 28px max(5vw, 16px);
+  padding: 34px max(5vw, 16px) 20px;
   border-top: 1px solid var(--line);
   background: #0a0807;
 }
 .site-footer-in {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px 40px;
   max-width: 1160px;
   margin: auto;
 }
@@ -1437,16 +1438,67 @@ button[aria-pressed="true"] {
   color: var(--soft);
   font-size: 13px;
 }
-.site-footer-in {
-  flex-wrap: wrap;
+.site-footer-brand > a {
+  display: inline-block;
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  text-decoration: none;
 }
-.site-footer .creditos {
-  flex-basis: 100%;
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.site-footer-links a,
+.site-footer-bottom a {
+  color: var(--soft);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+.site-footer-links .site-footer-cta {
+  padding: 9px 13px;
+  border-radius: 5px;
+  background: var(--ouro);
+  color: var(--inv);
+  font-weight: 650;
+  text-decoration: none;
+}
+.site-footer-creditos,
+.site-footer-bottom {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+.site-footer-creditos {
+  padding-top: 14px;
+  color: var(--soft);
+}
+.site-footer-creditos summary {
+  width: fit-content;
+  color: var(--soft);
+  cursor: pointer;
   font-size: 12px;
 }
-.site-footer .creditos a {
-  color: inherit;
-  text-decoration: underline;
+.site-footer-creditos p {
+  max-width: 80ch;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.site-footer-creditos a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.site-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 14px;
+  color: var(--soft);
+  font-size: 12px;
 }
 @media (max-width: 760px) {
   .home-grid,
@@ -1461,6 +1513,13 @@ button[aria-pressed="true"] {
   }
   .directory-heading h2 {
     max-width: 16ch;
+  }
+  .site-footer-in {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .site-footer-bottom {
+    flex-direction: column;
   }
 }
 @media (max-width: 560px) {
@@ -1507,9 +1566,6 @@ button[aria-pressed="true"] {
   }
   .study-row-available .study-state {
     grid-column: 2;
-  }
-  .site-footer-in {
-    flex-direction: column;
   }
   .harmonia-pratica {
     align-items: start;
